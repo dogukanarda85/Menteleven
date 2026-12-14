@@ -22,12 +22,13 @@ def html(content):
 
 
 @st.cache_data(show_spinner=False)
-def _theme_css():
-    return CSS_PATH.read_text(encoding="utf-8").replace("__LOGO__", asset_uri("menteleven-logo-dark.svg"))
+def _theme_css(mtime: float, logo_uri: str):
+    # mtime önbellek anahtarıdır: theme.css güncellenince yeniden okunur.
+    return CSS_PATH.read_text(encoding="utf-8").replace("__LOGO__", logo_uri)
 
 
 def load_css():
-    st.html(f"<style>{_theme_css()}</style>")
+    st.html(f"<style>{_theme_css(CSS_PATH.stat().st_mtime, asset_uri('menteleven-logo-dark.svg'))}</style>")
 
 
 def today_label():

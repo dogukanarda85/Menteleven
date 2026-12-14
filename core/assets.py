@@ -9,12 +9,18 @@ MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg"
 
 
 @st.cache_data(show_spinner=False)
+def _encode(path_str: str, mtime: float) -> str:
+    """Dosyanın değiştirilme zamanı önbellek anahtarına dahildir: dosya güncellenince önbellek yenilenir."""
+    path = Path(path_str)
+    mime = MIME.get(path.suffix.lower(), "application/octet-stream")
+    return f"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode('ascii')}"
+
+
 def asset_uri(relative_path: str) -> str:
     path = ASSET_DIR / relative_path
     if not path.exists():
         return ""
-    mime = MIME.get(path.suffix.lower(), "application/octet-stream")
-    return f"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode('ascii')}"
+    return _encode(str(path), path.stat().st_mtime)
 
 
 def portrait_uri(index: int) -> str:
