@@ -714,9 +714,9 @@ header[data-testid="stHeader"] { display: none; }
 .b-list li { display: flex; gap: 8px; align-items: center; font-size: 13.5px; color: var(--text-2); margin: 7px 0; }
 
 /* 3D mesh vücut haritası */
-.bodymap-mesh { background: radial-gradient(ellipse at 50% 40%, #0B2233, #03070C 75%); border: 1px solid #0E2A3D; border-radius: var(--radius); padding: 14px 10px 10px; box-shadow: inset 0 0 40px rgba(94,236,255,.06); }
+.bodymap-mesh { position: relative; background: #03090E; border: 1px solid #0E2A3D; border-radius: var(--radius); padding: 0; overflow: hidden; }
 .bm-img { position: relative; width: 100%; aspect-ratio: 1 / 1; background: none !important; }
-.bm-img::before { content: ""; position: absolute; inset: 0; background: var(--bm) center / contain no-repeat; mix-blend-mode: screen; }
+.bm-img::before { content: ""; position: absolute; inset: 0; background: var(--bm) center / cover no-repeat; }
 .bm-dot { position: absolute; width: 0; height: 0; z-index: 2; animation: fade-up .4s ease-out both; animation-delay: var(--d, 0s); }
 .bm-dot i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: #FF4D5E;
     border: 2px solid #fff; box-shadow: 0 0 14px rgba(255,77,94,.9); }
@@ -724,8 +724,8 @@ header[data-testid="stHeader"] { display: none; }
 .bm-label { position: absolute; top: -11px; white-space: nowrap; font-size: 11px; font-weight: 600; color: #fff; padding: 3px 8px; border-radius: 99px;
     background: rgba(6,18,31,.82); border: 1px solid rgba(255,77,94,.55); backdrop-filter: blur(4px); }
 .bm-label.r { left: 14px; } .bm-label.l { right: 14px; }
-.bm-caption { display: flex; justify-content: space-around; font-size: 11px; font-weight: 600; letter-spacing: .08em; color: rgba(94,236,255,.75); margin-top: 6px; }
-.bodymap-mesh.compact { padding: 4px; border-radius: 10px; }
+.bm-caption { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: space-around; font-size: 11px; font-weight: 600; letter-spacing: .08em; color: rgba(94,236,255,.8); }
+.bodymap-mesh.compact { border-radius: 10px; }
 .bodymap-mesh.compact .bm-caption { display: none; }
 .bodymap-mesh.compact .bm-dot i { width: 8px; height: 8px; left: -4px; top: -4px; border-width: 1px; }
 .bodymap-mesh.compact .bm-dot i::after { inset: -5px; }
