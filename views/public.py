@@ -60,7 +60,7 @@ def _bento():
         <div class="b-card">
             <span class="icon-chip lg red">{icon("user", 20, tone="red")}</span>
             <h3>Sakatlık haritası</h3><p>Ön ve arka görünümde birden fazla bölge işaretlenir.</p>
-            <div class="b-mini-map">{body_map_svg(["Sağ diz", "Sol hamstring", "Sağ omuz"])}</div>
+            <div class="b-mini-map">{body_map_svg(["Sağ diz", "Sol hamstring", "Sağ omuz"], compact=True)}</div>
         </div>
         <div class="b-card">
             <span class="icon-chip lg amber">{icon("shield", 20, tone="amber")}</span>

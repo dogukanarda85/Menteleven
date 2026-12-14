@@ -50,7 +50,7 @@ def show_new_player():
                 placeholder="Örn. Sağ diz, sol hamstring…", key="injury_zone_selector",
             )
             html(body_map_svg(selected_zones))
-            st.caption("Sırt, bel, hamstring ve aşil bölgeleri arka görünümde; diğerleri ön görünümde işaretlenir.")
+            st.caption("Sırt, bel, hamstring ve aşil bölgeleri arka görünümde; diğerleri ön görünümde işaretlenir. Ön görünümde oyuncunun sağı solunuzdadır.")
 
     injury_records = st.session_state.setdefault("injury_records", [])
     st.write("")

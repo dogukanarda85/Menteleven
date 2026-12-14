@@ -7,7 +7,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from core.assets import asset_uri, player_photo
-from core.data import BACK_ZONE_TERMS, INJURY_ZONES, METRIC_COLORS, METRIC_LABELS, METRICS
+from core.data import METRIC_COLORS, METRIC_LABELS, METRICS
 from core.state import set_page
 from ui.icons import icon, svg_img
 
@@ -206,71 +206,56 @@ def trend_chart(trend, height=300, key=None):
 
 
 # ------------------------------------------------------------------ vücut haritası
-K = 56  # piksel / model birimi
-TOP = 16
+# 3D mesh vücut haritası üzerindeki bölge konumları (% olarak: sol, üst).
+# Ön görünümde oyuncunun sağı izleyicinin solundadır; arka görünümde sağdadır.
+ZONE_POSITIONS = {
+    "Baş / Yüz": (29.3, 8.8),
+    "Boyun": (29.3, 16.3),
+    "Sağ omuz": (20.6, 20.9),
+    "Sol omuz": (38.1, 20.9),
+    "Sağ üst kol": (16.9, 28.7),
+    "Sol üst kol": (41.7, 28.7),
+    "Sağ dirsek": (14.2, 35.7),
+    "Sol dirsek": (44.4, 35.7),
+    "Sağ ön kol / bilek": (10.2, 45.9),
+    "Sol ön kol / bilek": (48.4, 45.9),
+    "Göğüs / Kaburga": (29.3, 25.5),
+    "Karın": (29.3, 35.5),
+    "Sağ kalça / kasık": (24.3, 46.7),
+    "Sol kalça / kasık": (34.3, 46.7),
+    "Sağ uyluk / adduktor": (23.9, 57.4),
+    "Sol uyluk / adduktor": (34.8, 57.4),
+    "Sağ diz": (22.7, 69.8),
+    "Sol diz": (36.0, 69.8),
+    "Sağ baldır": (21.9, 78.9),
+    "Sol baldır": (36.8, 78.9),
+    "Sağ ayak bileği": (22.0, 88.7),
+    "Sol ayak bileği": (36.7, 88.7),
+    "Sağ ayak / parmak": (19.9, 93.1),
+    "Sol ayak / parmak": (38.8, 93.1),
+    "Sırt": (70.3, 26.3),
+    "Bel": (70.3, 38.4),
+    "Sağ hamstring": (76.7, 59.4),
+    "Sol hamstring": (64.0, 59.4),
+    "Sağ aşil": (77.0, 86.5),
+    "Sol aşil": (63.8, 86.5),
+}
 
 
-def _pt(cx, x, z, mirror):
-    return cx + (-x if mirror else x) * K, TOP + (4.2 - z) * K
-
-
-def _figure(cx, mirror):
-    """Kapsül şekillerden oluşan sade, cinsiyetsiz silüet."""
-    p = lambda x, z: _pt(cx, x, z, mirror)
-    limbs = []
-    for side in (1, -1):
-        arm = [p(side * .74, 2.88), p(side * 1.14, 1.72), p(side * 1.32, 1.0), p(side * 1.38, .70)]
-        leg = [p(side * .40, 1.0), p(side * .46, -.68), p(side * .47, -2.12)]
-        limbs.append((arm[:3], 18))
-        limbs.append((arm[2:], 13))
-        limbs.append((leg[:2], 27))
-        limbs.append((leg[1:], 20))
-        fx, fy = p(side * .50, -2.36)
-        limbs.append(([(fx - 7, fy), (fx + 7, fy)], 15))
-    torso_pts = [(.80, 2.98), (.62, 2.10), (.56, 1.55), (.66, 1.02), (-.66, 1.02), (-.56, 1.55), (-.62, 2.10), (-.80, 2.98)]
-    torso = " ".join(f"{p(x, z)[0]:.1f},{p(x, z)[1]:.1f}" for x, z in torso_pts)
-    hx, hy = p(0, 3.80)
-    nx1, ny1 = p(0, 3.42)
-    nx2, ny2 = p(0, 2.98)
-
-    def strokes(width_extra, color):
-        out = []
-        for pts, w in limbs:
-            d = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
-            out.append(f'<polyline points="{d}" fill="none" stroke="{color}" stroke-width="{w + width_extra}" stroke-linecap="round" stroke-linejoin="round"/>')
-        out.append(f'<line x1="{nx1:.1f}" y1="{ny1:.1f}" x2="{nx2:.1f}" y2="{ny2:.1f}" stroke="{color}" stroke-width="{15 + width_extra}" stroke-linecap="round"/>')
-        out.append(f'<polygon points="{torso}" fill="{color}" stroke="{color}" stroke-width="{18 + width_extra}" stroke-linejoin="round"/>')
-        out.append(f'<circle cx="{hx:.1f}" cy="{hy:.1f}" r="{20 + width_extra / 2}" fill="{color}"/>')
-        return "".join(out)
-
-    return strokes(3, "#CBD5E1") + strokes(0, "#E9EEF4")
-
-
-def body_map_svg(selected_zones):
-    front_cx, back_cx = 118, 338
+def body_map_svg(selected_zones, compact=False):
+    """Ön/arka 3D mesh vücut haritası ve seçili sakatlık bölgeleri."""
     markers = []
-    for zone in selected_zones:
-        x, _, z = INJURY_ZONES[zone]
-        is_back = any(term in zone.lower() for term in BACK_ZONE_TERMS)
-        # Ön görünümde oyuncunun sağı izleyicinin solundadır (klinik konvansiyon).
-        mx, my = _pt(back_cx if is_back else front_cx, x, z, mirror=not is_back)
-        markers.append(
-            f'<g><circle cx="{mx:.1f}" cy="{my:.1f}" r="13" fill="rgba(229,72,77,.16)"/>'
-            f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="6" fill="#E5484D" stroke="#fff" stroke-width="2"/></g>'
-        )
-    label_y = TOP + 6.75 * K + 22
-    height = label_y + 14
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 456 {height:.0f}">
-        {_figure(front_cx, mirror=True)}{_figure(back_cx, mirror=False)}
-        <line x1="228" y1="20" x2="228" y2="{label_y - 18:.0f}" stroke="#E3E8EF" stroke-dasharray="4 5"/>
-        <g font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#94A3B8" text-anchor="middle">
-            <text x="{front_cx}" y="{label_y:.0f}">ÖN</text><text x="{back_cx}" y="{label_y:.0f}">ARKA</text>
-            <text x="{front_cx - 92}" y="{TOP + 10}">Sağ</text><text x="{front_cx + 92}" y="{TOP + 10}">Sol</text>
-            <text x="{back_cx - 92}" y="{TOP + 10}">Sol</text><text x="{back_cx + 92}" y="{TOP + 10}">Sağ</text>
-        </g>
-        {"".join(markers)}
-    </svg>'''
-    return f'<div class="bodymap">{svg_img(svg, cls="bodymap-img", alt="Ön ve arka vücut haritası")}</div>'
+    for i, zone in enumerate(selected_zones):
+        if zone not in ZONE_POSITIONS:
+            continue
+        x, y = ZONE_POSITIONS[zone]
+        side = "l" if (18 < x < 29.3) or (50 <= x < 70.3) else "r"
+        label = "" if compact else f'<span class="bm-label {side}">{zone}</span>'
+        markers.append(f'<span class="bm-dot" style="left:{x}%;top:{y}%;--d:{i * .15:.2f}s" title="{zone}"><i></i>{label}</span>')
+    return f'''<div class="bodymap-mesh {"compact" if compact else ""}">
+        <div class="bm-img" style="--bm:url('{asset_uri("body-map-mesh.jpg")}')">{"".join(markers)}</div>
+        <div class="bm-caption"><span>ÖN · Sağ ← → Sol</span><span>ARKA · Sol ← → Sağ</span></div>
+    </div>'''
 
 
 # ------------------------------------------------------------------ Menteleven Vision

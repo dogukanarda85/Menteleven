@@ -349,7 +349,7 @@ header[data-testid="stHeader"] { display: none; }
 .status.wait { background: var(--surface-2); color: var(--muted); }
 
 .prow { display: flex; align-items: center; gap: 14px; }
-.prow .ph { width: 46px; height: 46px; border-radius: 12px; background-size: cover; background-position: center top; flex: none; background-color: var(--surface-2); }
+.prow .ph { width: 46px; height: 46px; border-radius: 12px; background-size: cover; background-position: center; flex: none; background-color: var(--surface-2); }
 .prow b { display: block; font-size: 15px; color: var(--text); }
 .prow span { font-size: 13px; color: var(--muted); }
 .prow .no { font-weight: 700; color: var(--faint); font-size: 13px; width: 22px; }
@@ -687,8 +687,8 @@ header[data-testid="stHeader"] { display: none; }
 [class*="st-key-pcard_"]:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
 [class*="st-key-pcard_"] > div { padding: 0 14px; }
 [class*="st-key-pcard_"] > div:first-child { padding: 0; }
-.pc-top { position: relative; height: 168px; background-size: cover; background-position: center 30%; }
-.pc-top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,18,31,0) 40%, rgba(6,18,31,.82)); }
+.pc-top { position: relative; height: 196px; background-size: cover; background-position: center 35%; background-color: #0B1626; }
+.pc-top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,18,31,0) 55%, rgba(6,18,31,.88)); }
 .pc-top .no { position: absolute; left: 14px; top: 10px; z-index: 1; font-family: var(--font-display); font-weight: 800; font-size: 26px; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.4); }
 .pc-top .st { position: absolute; right: 12px; top: 12px; z-index: 1; }
 .pc-top .nm { position: absolute; left: 14px; bottom: 10px; z-index: 1; color: #fff; }
@@ -712,3 +712,22 @@ header[data-testid="stHeader"] { display: none; }
 .b-list { list-style: none; padding: 0 !important; margin: 14px 0 0 !important; }
 .b-list li::marker { content: none; }
 .b-list li { display: flex; gap: 8px; align-items: center; font-size: 13.5px; color: var(--text-2); margin: 7px 0; }
+
+/* 3D mesh vücut haritası */
+.bodymap-mesh { background: radial-gradient(ellipse at 50% 40%, #0B2233, #03070C 75%); border: 1px solid #0E2A3D; border-radius: var(--radius); padding: 14px 10px 10px; box-shadow: inset 0 0 40px rgba(94,236,255,.06); }
+.bm-img { position: relative; width: 100%; aspect-ratio: 1 / 1; background: none !important; }
+.bm-img::before { content: ""; position: absolute; inset: 0; background: var(--bm) center / contain no-repeat; mix-blend-mode: screen; }
+.bm-dot { position: absolute; width: 0; height: 0; z-index: 2; animation: fade-up .4s ease-out both; animation-delay: var(--d, 0s); }
+.bm-dot i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: #FF4D5E;
+    border: 2px solid #fff; box-shadow: 0 0 14px rgba(255,77,94,.9); }
+.bm-dot i::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 2px solid rgba(255,77,94,.8); animation: v-pulse 1.6s ease-out infinite; }
+.bm-label { position: absolute; top: -11px; white-space: nowrap; font-size: 11px; font-weight: 600; color: #fff; padding: 3px 8px; border-radius: 99px;
+    background: rgba(6,18,31,.82); border: 1px solid rgba(255,77,94,.55); backdrop-filter: blur(4px); }
+.bm-label.r { left: 14px; } .bm-label.l { right: 14px; }
+.bm-caption { display: flex; justify-content: space-around; font-size: 11px; font-weight: 600; letter-spacing: .08em; color: rgba(94,236,255,.75); margin-top: 6px; }
+.bodymap-mesh.compact { padding: 4px; border-radius: 10px; }
+.bodymap-mesh.compact .bm-caption { display: none; }
+.bodymap-mesh.compact .bm-dot i { width: 8px; height: 8px; left: -4px; top: -4px; border-width: 1px; }
+.bodymap-mesh.compact .bm-dot i::after { inset: -5px; }
+.b-mini-map { height: auto !important; background: none !important; border: 0 !important; padding: 0 !important; }
+.b-mini-map .bodymap-mesh { width: 62%; margin: 0 auto; }
