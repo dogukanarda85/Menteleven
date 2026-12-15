@@ -334,9 +334,9 @@ def body_turntable():
     """Ana sayfa: dönen 3D mesh model + yanıp sönen sakatlık işaretleri.
 
     Sprite ve ikon yörüngeleri (theme.css içindeki tt-z* keyframes) tools/body_model/turntable.py ile üretilir.
-    Sprite büyük olduğu için Streamlit statik sunumundan gelir: tarayıcı önbelleğe alır.
+    Sprite 12x6 ızgaradır (çok geniş tek şerit Safari'de sorun çıkarabildiği için).
     """
     icons = "".join(f'<span class="tt-ico tt-z{i}" title="{name}"><i>+</i></span>'
                     for i, name in enumerate(["Sağ diz", "Sol hamstring", "Sağ omuz", "Bel"]))
-    return f'''<div class="turntable"><div class="tt-strip" style="background-image:url('/app/static/body-turntable.jpg')"></div>
+    return f'''<div class="turntable"><div class="tt-strip" style="background-image:url('{asset_uri("body-turntable.jpg")}')"></div>
         {icons}<span class="tt-hud">3D · 360°</span><span class="tt-legend"><b></b>Sakatlık kaydı</span></div>'''
