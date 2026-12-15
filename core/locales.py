@@ -287,7 +287,7 @@ EN = {
     "login.consent": "I have read and accept the privacy notice.",
     "login.submit": "Log in", "login.or": "OR", "login.google": "Continue with Google", "login.apple": "Continue with Apple",
     "login.forgot": "Forgot password", "login.forgot_info": "The demo version does not send password reset links.",
-    "login.caption": "For the demo, leave the fields empty and just tick the consent box. The demo app is currently in Turkish.",
+    "login.caption": "For the demo, leave the fields empty and just tick the consent box. The player survey is available in all languages; other demo app screens are currently in Turkish.",
 }
 
 ES = {
@@ -425,7 +425,7 @@ ES = {
     "login.consent": "He leído y acepto el aviso de privacidad.",
     "login.submit": "Iniciar sesión", "login.or": "O", "login.google": "Continuar con Google", "login.apple": "Continuar con Apple",
     "login.forgot": "He olvidado mi contraseña", "login.forgot_info": "La versión demo no envía enlaces de restablecimiento.",
-    "login.caption": "Para la demo, deja los campos vacíos y marca solo la casilla de consentimiento. La aplicación demo está actualmente en turco.",
+    "login.caption": "Para la demo, deja los campos vacíos y marca solo la casilla de consentimiento. La encuesta está disponible en todos los idiomas; las demás pantallas de la demo están por ahora en turco.",
 }
 
 FR = {
@@ -563,7 +563,7 @@ FR = {
     "login.consent": "J'ai lu et j'accepte la politique de confidentialité.",
     "login.submit": "Se connecter", "login.or": "OU", "login.google": "Continuer avec Google", "login.apple": "Continuer avec Apple",
     "login.forgot": "Mot de passe oublié", "login.forgot_info": "La version démo n'envoie pas de lien de réinitialisation.",
-    "login.caption": "Pour la démo, laissez les champs vides et cochez seulement la case de consentement. L'application démo est actuellement en turc.",
+    "login.caption": "Pour la démo, laissez les champs vides et cochez seulement la case de consentement. Le sondage est disponible dans toutes les langues ; les autres écrans de la démo sont pour l'instant en turc.",
 }
 
 DE = {
@@ -701,7 +701,49 @@ DE = {
     "login.consent": "Ich habe die Datenschutzhinweise gelesen und akzeptiere sie.",
     "login.submit": "Anmelden", "login.or": "ODER", "login.google": "Weiter mit Google", "login.apple": "Weiter mit Apple",
     "login.forgot": "Passwort vergessen", "login.forgot_info": "Die Demoversion versendet keine Links zum Zurücksetzen.",
-    "login.caption": "Für die Demo die Felder leer lassen und nur die Einwilligung ankreuzen. Die Demo-App ist derzeit auf Türkisch.",
+    "login.caption": "Für die Demo die Felder leer lassen und nur die Einwilligung ankreuzen. Der Fragebogen ist in allen Sprachen verfügbar; die übrigen Demo-Bildschirme sind derzeit auf Türkisch.",
 }
 
 LOCALES = {"tr": TR, "en": EN, "es": ES, "fr": FR, "de": DE}
+
+# ------------------------------------------------------------------ uygulama üst menüsü ve anket
+TR.update({
+    "app.nav": ["Takım Paneli", "Yeni Oyuncu"], "app.logout": "Çıkış", "app.menu": "Menü", "app.role": "Teknik Direktör · Demo FC",
+    "survey.section": "{name} · Bölüm {i} / {n}", "survey.title": "{category} değerlendirmesi",
+    "survey.subtitle": "Her ifade için son 7 gündeki durumunuzu en iyi anlatan seçeneği işaretleyin.",
+    "survey.prev": "← Önceki bölüm", "survey.next": "Sonraki bölüm  →", "survey.finish": "Anketi bitir",
+    "survey.progress": "Bu bölümde {n}/10 ifade yanıtlandı", "survey.toast": "Anket tamamlandı, profil güncellendi.",
+    "survey.exit": "Kaydet ve çık", "survey.answer": "Yanıt",
+})
+EN.update({
+    "app.nav": ["Team dashboard", "New player"], "app.logout": "Log out", "app.menu": "Menu", "app.role": "Head Coach · Demo FC",
+    "survey.section": "{name} · Section {i} / {n}", "survey.title": "{category} assessment",
+    "survey.subtitle": "For each statement, choose the option that best describes how you have felt over the last 7 days.",
+    "survey.prev": "← Previous section", "survey.next": "Next section  →", "survey.finish": "Finish survey",
+    "survey.progress": "{n}/10 statements answered in this section", "survey.toast": "Survey completed, profile updated.",
+    "survey.exit": "Save and exit", "survey.answer": "Answer",
+})
+ES.update({
+    "app.nav": ["Panel del equipo", "Nuevo jugador"], "app.logout": "Cerrar sesión", "app.menu": "Menú", "app.role": "Primer entrenador · Demo FC",
+    "survey.section": "{name} · Sección {i} / {n}", "survey.title": "Evaluación: {category}",
+    "survey.subtitle": "Para cada afirmación, elige la opción que mejor describa cómo te has sentido en los últimos 7 días.",
+    "survey.prev": "← Sección anterior", "survey.next": "Sección siguiente  →", "survey.finish": "Finalizar encuesta",
+    "survey.progress": "{n}/10 afirmaciones respondidas en esta sección", "survey.toast": "Encuesta completada, perfil actualizado.",
+    "survey.exit": "Guardar y salir", "survey.answer": "Respuesta",
+})
+FR.update({
+    "app.nav": ["Tableau de bord", "Nouveau joueur"], "app.logout": "Déconnexion", "app.menu": "Menu", "app.role": "Entraîneur principal · Demo FC",
+    "survey.section": "{name} · Section {i} / {n}", "survey.title": "Évaluation : {category}",
+    "survey.subtitle": "Pour chaque affirmation, choisissez la réponse qui décrit le mieux votre état des 7 derniers jours.",
+    "survey.prev": "← Section précédente", "survey.next": "Section suivante  →", "survey.finish": "Terminer le sondage",
+    "survey.progress": "{n}/10 affirmations répondues dans cette section", "survey.toast": "Sondage terminé, profil mis à jour.",
+    "survey.exit": "Enregistrer et quitter", "survey.answer": "Réponse",
+})
+DE.update({
+    "app.nav": ["Team-Dashboard", "Neuer Spieler"], "app.logout": "Abmelden", "app.menu": "Menü", "app.role": "Cheftrainer · Demo FC",
+    "survey.section": "{name} · Abschnitt {i} / {n}", "survey.title": "Bewertung: {category}",
+    "survey.subtitle": "Wählen Sie für jede Aussage die Antwort, die Ihr Befinden der letzten 7 Tage am besten beschreibt.",
+    "survey.prev": "← Vorheriger Abschnitt", "survey.next": "Nächster Abschnitt  →", "survey.finish": "Fragebogen abschließen",
+    "survey.progress": "{n}/10 Aussagen in diesem Abschnitt beantwortet", "survey.toast": "Fragebogen abgeschlossen, Profil aktualisiert.",
+    "survey.exit": "Speichern und beenden", "survey.answer": "Antwort",
+})

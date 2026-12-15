@@ -98,43 +98,41 @@ def public_header(active="landing"):
 
 def app_header(section, back=None):
     """Giriş sonrası üst çubuk. back = (etiket, sayfa)"""
-    items = [("dashboard", "Takım Paneli"), ("new_player", "Yeni Oyuncu")]
-    with st.container(key=f"bar_app_{section}"):
-        logo_col, nav_col, user_col = st.columns([1.2, 3.2, 2.3], vertical_alignment="center")
-        with logo_col:
-            brand(f"app_{section}")
-        with nav_col:
-            with st.container(horizontal=True, gap="small"):
-                for route, label in items:
-                    prefix = "navactive" if route == section else "nav"
-                    with st.container(key=f"{prefix}_app_{route}_{section}", width="content"):
-                        st.button(label, key=f"appnav_{route}_{section}", type="tertiary", on_click=set_page, args=(route,))
-                if back and back[1] != "dashboard":
-                    with st.container(key=f"nav_app_back_{section}", width="content"):
-                        st.button(f"← {back[0]}", key=f"appback_{section}", type="tertiary", on_click=set_page, args=(back[1],))
-        with user_col:
-            chip, out = st.columns([3, 1.1], vertical_alignment="center")
-            with chip:
-                html('''<div class="userchip"><div><b>Murat Demir</b><span>Teknik Direktör · Demo FC</span></div><div class="av">MD</div></div>''')
-            with out:
-                st.button("Çıkış", key=f"logout_{section}", type="tertiary", on_click=set_page, args=("landing",))
+    labels = t("app.nav")
+    items = [("dashboard", labels[0]), ("new_player", labels[1])]
+    user = f'''<div><b>Murat Demir</b><span>{t("app.role")}</span></div>'''
+    with st.container(key=f"bar_app_{section}", horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+        brand(f"app_{section}")
+        with st.container(key=f"appnavgroup_{section}", horizontal=True, gap="small", width="content", vertical_alignment="center"):
+            for route, label in items:
+                prefix = "navactive" if route == section else "nav"
+                with st.container(key=f"{prefix}_app_{route}_{section}", width="content"):
+                    st.button(label, key=f"appnav_{route}_{section}", type="tertiary", on_click=set_page, args=(route,))
+            if back and back[1] != "dashboard":
+                with st.container(key=f"nav_app_back_{section}", width="content"):
+                    st.button(f"← {back[0]}", key=f"appback_{section}", type="tertiary", on_click=set_page, args=(back[1],))
+        with st.container(key=f"appusergroup_{section}", horizontal=True, gap="small", width="content", vertical_alignment="center"):
+            html(f'<div class="userchip">{user}<div class="av">MD</div></div>')
+            language_picker(f"app{section}")
+            st.button(t("app.logout"), key=f"logout_{section}", type="tertiary", on_click=set_page, args=("landing",))
     # Mobil
     with st.container(key=f"mbar_app_{section}", horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
         brand(f"mapp_{section}")
-        with st.container(key=f"mmenu_app_{section}", width="content"):
-            with st.popover("Menü", icon=":material/menu:"):
-                html('''<div class="userchip" style="justify-content:flex-start;margin-bottom:6px"><div class="av">MD</div>
-                    <div><b>Murat Demir</b><span>Teknik Direktör · Demo FC</span></div></div>''')
-                for route, label in items:
-                    prefix = "navactive" if route == section else "nav"
-                    with st.container(key=f"{prefix}_mapp_{route}_{section}"):
-                        st.button(label, key=f"mappnav_{route}_{section}", type="tertiary", width="stretch",
-                                  on_click=set_page, args=(route,))
-                if back and back[1] != "dashboard":
-                    st.button(f"← {back[0]}", key=f"mappback_{section}", type="tertiary", width="stretch",
-                              on_click=set_page, args=(back[1],))
-                st.divider()
-                st.button("Çıkış", key=f"mlogout_{section}", width="stretch", on_click=set_page, args=("landing",))
+        with st.container(horizontal=True, gap="small", width="content", vertical_alignment="center"):
+            language_picker(f"mapp{section}")
+            with st.container(key=f"mmenu_app_{section}", width="content"):
+                with st.popover(t("app.menu"), icon=":material/menu:"):
+                    html(f'''<div class="userchip" style="justify-content:flex-start;margin-bottom:6px"><div class="av">MD</div>{user}</div>''')
+                    for route, label in items:
+                        prefix = "navactive" if route == section else "nav"
+                        with st.container(key=f"{prefix}_mapp_{route}_{section}"):
+                            st.button(label, key=f"mappnav_{route}_{section}", type="tertiary", width="stretch",
+                                      on_click=set_page, args=(route,))
+                    if back and back[1] != "dashboard":
+                        st.button(f"← {back[0]}", key=f"mappback_{section}", type="tertiary", width="stretch",
+                                  on_click=set_page, args=(back[1],))
+                    st.divider()
+                    st.button(t("app.logout"), key=f"mlogout_{section}", width="stretch", on_click=set_page, args=("landing",))
 
 
 def page_title(eyebrow, title, subtitle=""):

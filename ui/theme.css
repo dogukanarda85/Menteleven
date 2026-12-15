@@ -797,7 +797,9 @@ header[data-testid="stHeader"] { display: none; }
 }
 [class*="st-key-mbar_"] [class*="st-key-brand_"] button { width: 140px !important; }
 [class*="st-key-mmenu_"] button { min-height: 40px !important; padding: 0 12px !important; }
-[class*="st-key-bar_public_"], [class*="st-key-navgroup_"], [class*="st-key-ctagroup_"] { flex-wrap: nowrap !important; }
+[class*="st-key-bar_public_"], [class*="st-key-navgroup_"], [class*="st-key-ctagroup_"],
+[class*="st-key-bar_app_"], [class*="st-key-appnavgroup_"], [class*="st-key-appusergroup_"] { flex-wrap: nowrap !important; }
+[class*="st-key-bar_app_"] button p, [class*="st-key-appusergroup_"] .userchip { white-space: nowrap; }
 [class*="st-key-navgroup_"] { gap: 2px !important; }
 [class*="st-key-bar_public_"] button p { white-space: nowrap; }
 @media (min-width: 1181px) {
@@ -806,8 +808,11 @@ header[data-testid="stHeader"] { display: none; }
 @media (max-width: 1180px) {
     [class*="st-key-bar_public_"] { display: none !important; }
 }
-@media (min-width: 901px) {
+@media (min-width: 1181px) {
     [class*="st-key-mbar_app_"] { display: none !important; }
+}
+@media (max-width: 1180px) {
+    [class*="st-key-bar_app_"] { display: none !important; }
 }
 @media (max-width: 900px) {
     [class*="st-key-bar_app_"] { display: none !important; }
