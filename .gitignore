@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+tools/body_model/work/
+tools/body_model/makehuman-src/
