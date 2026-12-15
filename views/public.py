@@ -4,7 +4,7 @@ import streamlit as st
 from core.assets import asset_uri
 from core.data import PLAYERS
 from core.state import set_page
-from ui.components import body_map_svg, footer, html, metric_bars, notice, public_header, section_head, vision_stage
+from ui.components import body_turntable, footer, html, metric_bars, notice, public_header, section_head, vision_stage
 from ui.icons import icon
 
 
@@ -59,8 +59,8 @@ def _bento():
         </div>
         <div class="b-card">
             <span class="icon-chip lg red">{icon("user", 20, tone="red")}</span>
-            <h3>Sakatlık haritası</h3><p>Ön ve arka görünümde birden fazla bölge işaretlenir.</p>
-            <div class="b-mini-map">{body_map_svg(["Sağ diz", "Sol hamstring", "Sağ omuz"], compact=True)}</div>
+            <h3>Sakatlık haritası</h3><p>Birden fazla bölge, 3D vücut modeli üzerinde işaretlenir.</p>
+            {body_turntable()}
         </div>
         <div class="b-card">
             <span class="icon-chip lg amber">{icon("shield", 20, tone="amber")}</span>

@@ -208,38 +208,39 @@ def trend_chart(trend, height=300, key=None):
 
 # ------------------------------------------------------------------ vücut haritası
 # 3D mesh vücut haritası üzerindeki bölge konumları (% olarak: sol, üst).
+# MakeHuman CC0 modelinin eklem noktalarından hesaplanmıştır (tools/body_model/).
 # Ön görünümde oyuncunun sağı izleyicinin solundadır; arka görünümde sağdadır.
 ZONE_POSITIONS = {
-    "Baş / Yüz": (29.3, 8.8),
-    "Boyun": (29.3, 16.3),
-    "Sağ omuz": (20.6, 20.9),
-    "Sol omuz": (38.1, 20.9),
-    "Sağ üst kol": (16.9, 28.7),
-    "Sol üst kol": (41.7, 28.7),
-    "Sağ dirsek": (14.2, 35.7),
-    "Sol dirsek": (44.4, 35.7),
-    "Sağ ön kol / bilek": (10.2, 45.9),
-    "Sol ön kol / bilek": (48.4, 45.9),
-    "Göğüs / Kaburga": (29.3, 25.5),
-    "Karın": (29.3, 35.5),
-    "Sağ kalça / kasık": (24.3, 46.7),
-    "Sol kalça / kasık": (34.3, 46.7),
-    "Sağ uyluk / adduktor": (23.9, 57.4),
-    "Sol uyluk / adduktor": (34.8, 57.4),
-    "Sağ diz": (22.7, 69.8),
-    "Sol diz": (36.0, 69.8),
-    "Sağ baldır": (21.9, 78.9),
-    "Sol baldır": (36.8, 78.9),
-    "Sağ ayak bileği": (22.0, 88.7),
-    "Sol ayak bileği": (36.7, 88.7),
-    "Sağ ayak / parmak": (19.9, 93.1),
-    "Sol ayak / parmak": (38.8, 93.1),
-    "Sırt": (70.3, 26.3),
-    "Bel": (70.3, 38.4),
-    "Sağ hamstring": (76.7, 59.4),
-    "Sol hamstring": (64.0, 59.4),
-    "Sağ aşil": (77.0, 86.5),
-    "Sol aşil": (63.8, 86.5),
+    "Sağ omuz": (17.5, 21.8),
+    "Sağ üst kol": (12.8, 27.5),
+    "Sağ dirsek": (9.2, 32.2),
+    "Sağ ön kol / bilek": (5.4, 36.3),
+    "Sağ kalça / kasık": (20.2, 49.0),
+    "Sağ uyluk / adduktor": (20.6, 54.1),
+    "Sağ diz": (19.1, 64.6),
+    "Sağ baldır": (17.6, 72.7),
+    "Sağ ayak bileği": (16.8, 87.7),
+    "Sağ ayak / parmak": (17.8, 91.1),
+    "Sağ hamstring": (79.9, 53.3),
+    "Sağ aşil": (83.2, 86.5),
+    "Sol omuz": (32.5, 21.8),
+    "Sol üst kol": (37.2, 27.5),
+    "Sol dirsek": (40.8, 32.2),
+    "Sol ön kol / bilek": (44.6, 36.3),
+    "Sol kalça / kasık": (29.8, 49.0),
+    "Sol uyluk / adduktor": (29.4, 54.1),
+    "Sol diz": (30.9, 64.6),
+    "Sol baldır": (32.4, 72.7),
+    "Sol ayak bileği": (33.2, 87.7),
+    "Sol ayak / parmak": (32.2, 91.1),
+    "Sol hamstring": (70.1, 53.3),
+    "Sol aşil": (66.8, 86.5),
+    "Baş / Yüz": (25.0, 11.1),
+    "Boyun": (25.0, 19.1),
+    "Göğüs / Kaburga": (24.5, 26.5),
+    "Karın": (24.2, 38.0),
+    "Sırt": (76.2, 25.3),
+    "Bel": (76.3, 39.0),
 }
 
 
@@ -250,7 +251,11 @@ def body_map_svg(selected_zones, compact=False):
         if zone not in ZONE_POSITIONS:
             continue
         x, y = ZONE_POSITIONS[zone]
-        side = "l" if (18 < x < 29.3) or (50 <= x < 70.3) else "r"
+        side = "l" if x < 25 or 50 <= x < 75 else "r"
+        if side == "l" and (x < 20 or 50 <= x < 70):   # sol kenara çok yakın: etiketi sağa aç
+            side = "r"
+        elif side == "r" and (44 < x < 50 or x > 80):  # sağ kenara çok yakın: etiketi sola aç
+            side = "l"
         label = "" if compact else f'<span class="bm-label {side}">{zone}</span>'
         markers.append(f'<span class="bm-dot" style="left:{x}%;top:{y}%;--d:{i * .15:.2f}s" title="{zone}"><i></i>{label}</span>')
     return f'''<div class="bodymap-mesh {"compact" if compact else ""}">
@@ -323,3 +328,15 @@ def sparkline(values, color="#0E9F7E", width=96, height=30):
            f'<polyline points="{line}" fill="none" stroke="{color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
            f'<circle cx="{pts[-1][0]:.1f}" cy="{pts[-1][1]:.1f}" r="2.6" fill="{color}"/></svg>')
     return svg_img(svg, width, height)
+
+
+def body_turntable():
+    """Ana sayfa: dönen 3D mesh model + yanıp sönen sakatlık işaretleri.
+
+    Sprite ve ikon yörüngeleri (theme.css içindeki tt-z* keyframes) tools/body_model/turntable.py ile üretilir.
+    Sprite büyük olduğu için Streamlit statik sunumundan gelir: tarayıcı önbelleğe alır.
+    """
+    icons = "".join(f'<span class="tt-ico tt-z{i}" title="{name}"><i>+</i></span>'
+                    for i, name in enumerate(["Sağ diz", "Sol hamstring", "Sağ omuz", "Bel"]))
+    return f'''<div class="turntable"><div class="tt-strip" style="background-image:url('/app/static/body-turntable.jpg')"></div>
+        {icons}<span class="tt-hud">3D · 360°</span><span class="tt-legend"><b></b>Sakatlık kaydı</span></div>'''
