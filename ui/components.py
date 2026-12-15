@@ -8,7 +8,9 @@ import streamlit as st
 
 from core.assets import asset_uri, player_photo
 from core.data import METRIC_COLORS, METRIC_LABELS, METRICS
+from core.i18n import LANGUAGES, current_lang, set_lang, t
 from core.state import set_page
+from ui.flags import flag_css
 from ui.icons import icon, svg_img
 
 CSS_PATH = Path(__file__).resolve().parent / "theme.css"
@@ -24,7 +26,7 @@ def html(content):
 @st.cache_data(show_spinner=False)
 def _theme_css(mtime: float, logo_uri: str):
     # mtime önbellek anahtarıdır: theme.css güncellenince yeniden okunur.
-    return CSS_PATH.read_text(encoding="utf-8").replace("__LOGO__", logo_uri)
+    return CSS_PATH.read_text(encoding="utf-8").replace("__LOGO__", logo_uri) + "\n" + flag_css()
 
 
 def load_css():
@@ -37,45 +39,72 @@ def today_label():
 
 
 # ------------------------------------------------------------------ başlıklar
-NAV_ITEMS = [
-    ("product", "Ürün"),
-    ("how_it_works", "Nasıl Çalışır?"),
-    ("analyses", "Analizler"),
-    ("security", "Güvenlik"),
-    ("contact", "İletişim"),
+NAV_ROUTES = [
+    ("product", "nav.product"),
+    ("how_it_works", "nav.how"),
+    ("analyses", "nav.analyses"),
+    ("security", "nav.security"),
+    ("contact", "nav.contact"),
 ]
 
 
 def brand(key):
-    st.button("Menteleven", key=f"brand_{key}", help="Ana sayfa", on_click=set_page, args=("landing",))
+    st.button("Menteleven", key=f"brand_{key}", help=t("nav.home"), on_click=set_page, args=("landing",))
+
+
+def language_picker(ctx):
+    """Bayraklı dil seçici (popover). Bayraklar CSS ile: [class*=st-key-lp_xx_] ve [class*=st-key-lo_xx_]."""
+    current = current_lang()
+    short = next(s for c, s, _ in LANGUAGES if c == current)
+    with st.container(key=f"lp_{current}_{ctx}", width="content"):
+        with st.popover(short):
+            for code, abbr, name in LANGUAGES:
+                prefix = "loactive" if code == current else "lo"
+                with st.container(key=f"{prefix}_{code}_{ctx}"):
+                    st.button(f"{abbr} · {name}", key=f"lang_{code}_{ctx}", type="tertiary",
+                              width="stretch", on_click=set_lang, args=(code,))
 
 
 def public_header(active="landing"):
-    with st.container(key=f"bar_public_{active}"):
-        logo_col, nav_col, cta_col = st.columns([1.2, 3.6, 1.9], vertical_alignment="center")
-        with logo_col:
-            brand(f"public_{active}")
-        with nav_col:
-            with st.container(horizontal=True, horizontal_alignment="center", gap="small"):
-                for route, label in NAV_ITEMS:
-                    prefix = "navactive" if route == active else "nav"
-                    with st.container(key=f"{prefix}_{route}_{active}", width="content"):
-                        st.button(label, key=f"btn_{route}_{active}", type="tertiary", on_click=set_page, args=(route,))
-        with cta_col:
-            with st.container(horizontal=True, horizontal_alignment="right", gap="small"):
-                st.button("Giriş Yap", key=f"login_{active}", on_click=set_page, args=("demo_login",))
-                st.button("Demoyu Başlat", key=f"signup_{active}", type="primary", on_click=set_page, args=("demo_login",))
+    # Masaüstü: esnek tek satır (sabit sütun oranı yok, uzun dillerde de kırılmaz)
+    with st.container(key=f"bar_public_{active}", horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+        brand(f"public_{active}")
+        with st.container(key=f"navgroup_{active}", horizontal=True, gap="small", width="content", vertical_alignment="center"):
+            for route, key in NAV_ROUTES:
+                prefix = "navactive" if route == active else "nav"
+                with st.container(key=f"{prefix}_{route}_{active}", width="content"):
+                    st.button(t(key), key=f"btn_{route}_{active}", type="tertiary", on_click=set_page, args=(route,))
+        with st.container(key=f"ctagroup_{active}", horizontal=True, gap="small", width="content", vertical_alignment="center"):
+            language_picker(f"d{active}")
+            st.button(t("nav.login"), key=f"login_{active}", on_click=set_page, args=("demo_login",))
+            st.button(t("nav.demo"), key=f"signup_{active}", type="primary", on_click=set_page, args=("demo_login",))
+    # Mobil: logo + dil + hamburger
+    with st.container(key=f"mbar_public_{active}", horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+        brand(f"m_{active}")
+        with st.container(horizontal=True, gap="small", width="content", vertical_alignment="center"):
+            language_picker(f"m{active}")
+            with st.container(key=f"mmenu_{active}", width="content"):
+                with st.popover(t("nav.menu"), icon=":material/menu:"):
+                    for route, key in [("landing", "nav.home")] + NAV_ROUTES:
+                        prefix = "navactive" if route == active else "nav"
+                        with st.container(key=f"{prefix}_m_{route}_{active}"):
+                            st.button(t(key), key=f"mbtn_{route}_{active}", type="tertiary", width="stretch",
+                                      on_click=set_page, args=(route,))
+                    st.divider()
+                    st.button(t("nav.login"), key=f"mlogin_{active}", width="stretch", on_click=set_page, args=("demo_login",))
+                    st.button(t("nav.demo"), key=f"msignup_{active}", type="primary", width="stretch",
+                              on_click=set_page, args=("demo_login",))
 
 
 def app_header(section, back=None):
     """Giriş sonrası üst çubuk. back = (etiket, sayfa)"""
+    items = [("dashboard", "Takım Paneli"), ("new_player", "Yeni Oyuncu")]
     with st.container(key=f"bar_app_{section}"):
         logo_col, nav_col, user_col = st.columns([1.2, 3.2, 2.3], vertical_alignment="center")
         with logo_col:
             brand(f"app_{section}")
         with nav_col:
             with st.container(horizontal=True, gap="small"):
-                items = [("dashboard", "Takım Paneli"), ("new_player", "Yeni Oyuncu")]
                 for route, label in items:
                     prefix = "navactive" if route == section else "nav"
                     with st.container(key=f"{prefix}_app_{route}_{section}", width="content"):
@@ -89,6 +118,23 @@ def app_header(section, back=None):
                 html('''<div class="userchip"><div><b>Murat Demir</b><span>Teknik Direktör · Demo FC</span></div><div class="av">MD</div></div>''')
             with out:
                 st.button("Çıkış", key=f"logout_{section}", type="tertiary", on_click=set_page, args=("landing",))
+    # Mobil
+    with st.container(key=f"mbar_app_{section}", horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+        brand(f"mapp_{section}")
+        with st.container(key=f"mmenu_app_{section}", width="content"):
+            with st.popover("Menü", icon=":material/menu:"):
+                html('''<div class="userchip" style="justify-content:flex-start;margin-bottom:6px"><div class="av">MD</div>
+                    <div><b>Murat Demir</b><span>Teknik Direktör · Demo FC</span></div></div>''')
+                for route, label in items:
+                    prefix = "navactive" if route == section else "nav"
+                    with st.container(key=f"{prefix}_mapp_{route}_{section}"):
+                        st.button(label, key=f"mappnav_{route}_{section}", type="tertiary", width="stretch",
+                                  on_click=set_page, args=(route,))
+                if back and back[1] != "dashboard":
+                    st.button(f"← {back[0]}", key=f"mappback_{section}", type="tertiary", width="stretch",
+                              on_click=set_page, args=(back[1],))
+                st.divider()
+                st.button("Çıkış", key=f"mlogout_{section}", width="stretch", on_click=set_page, args=("landing",))
 
 
 def page_title(eyebrow, title, subtitle=""):
@@ -103,16 +149,18 @@ def section_head(eyebrow, title, copy="", center=False):
 
 
 def footer():
-    html(f'''<div class="footer"><span>© {date.today().year} Menteleven · Futbol kulüpleri için oyuncu wellbeing platformu</span>
-    <span>Demo sürümü · Psikolojik veya tıbbi teşhis değildir</span></div>''')
+    html(f'''<div class="footer"><span>{t("footer.left", year=date.today().year)}</span>
+    <span>{t("footer.right")}</span></div>''')
 
 
 # ------------------------------------------------------------------ küçük parçalar
-def metric_bars(player, keys=None):
+def metric_bars(player, keys=None, labels=None):
+    """labels: METRICS sırasıyla 6 etiket (çeviri için); verilmezse Türkçe."""
     rows = []
-    for key, label, color, _ in METRICS:
+    for i, (key, label, color, _) in enumerate(METRICS):
         if keys and key not in keys:
             continue
+        label = labels[i] if labels else label
         value = player[key]
         rows.append(f'<div class="mbar"><span>{label}</span><div class="track"><i style="width:{value}%;background:{color}"></i></div><b>{value}</b></div>')
     return "".join(rows)
@@ -265,12 +313,14 @@ def body_map_svg(selected_zones, compact=False):
 
 
 # ------------------------------------------------------------------ Menteleven Vision
-def vision_stage(photo_uri, holo_uri, hotspots, summary=None, hud_right="", static=False, duration=11, aspect="1400 / 788", holo_class="", extra_class=""):
+def vision_stage(photo_uri, holo_uri, hotspots, summary=None, hud_right="", static=False, duration=11, aspect="1400 / 788", holo_class="", extra_class="", texts=None):
     """Fotoğraf üzerinde tarama → hologram mesh → duygusal yorum animasyonu.
 
     hotspots: [(sol %, üst %, "left"/"right", başlık, alt metin, renk)]
     summary: (başlık, [(etiket, değer, renk)], açıklama)
+    texts: (taranıyor, tamamlandı, yorum etiketi) — çeviri için; verilmezse Türkçe
     """
+    scanning, done, reading = texts or ("TARANIYOR…", "ANALİZ TAMAMLANDI", "DUYGUSAL YORUM")
     spots = "".join(
         f'<div class="hs {side}" style="left:{x}%;top:{y}%;--c:{color};--d:{i * .28:.2f}s"><i></i>'
         f'<div class="hl"><b>{title}</b><span>{sub}</span></div></div>'
@@ -283,14 +333,14 @@ def vision_stage(photo_uri, holo_uri, hotspots, summary=None, hud_right="", stat
             f'<div class="r"><span>{label}</span><div class="bar"><i style="--w:{value}%;background:{color}"></i></div><b>{value}</b></div>'
             for label, value, color in rows
         )
-        summary_html = f'<div class="v-summary"><div class="t">DUYGUSAL YORUM</div><div class="h">{heading}</div>{bars}<p>{text}</p></div>'
+        summary_html = f'<div class="v-summary"><div class="t">{reading}</div><div class="h">{heading}</div>{bars}<p>{text}</p></div>'
     return f'''<div class="vision {"static" if static else ""} {extra_class}" style="--dur:{duration}s;aspect-ratio:{aspect}">
         <div class="v-photo" style="background-image:url('{photo_uri}')"></div>
         <div class="v-holo {holo_class}" style="background-image:url('{holo_uri}')"></div>
         <div class="v-tint"></div><div class="v-scan"></div>
         <div class="v-corner a"></div><div class="v-corner b"></div><div class="v-corner c"></div><div class="v-corner d"></div>
-        <div class="v-hud tl"><span class="v-rec"></span>MENTELEVEN VISION
-            <span class="chip"><span class="s1">TARANIYOR…</span><span class="s2">ANALİZ TAMAMLANDI</span></span></div>
+        <div class="v-hud tl"><span class="v-rec"></span><span class="v-brand">MENTELEVEN VISION</span>
+            <span class="chip"><span class="s1">{scanning}</span><span class="s2">{done}</span></span></div>
         <div class="v-hud tr">{hud_right}</div>
         {spots}{summary_html}
     </div>'''
@@ -330,7 +380,7 @@ def sparkline(values, color="#0E9F7E", width=96, height=30):
     return svg_img(svg, width, height)
 
 
-def body_turntable():
+def body_turntable(legend="Sakatlık kaydı"):
     """Ana sayfa: dönen 3D mesh model + yanıp sönen sakatlık işaretleri.
 
     Sprite ve ikon yörüngeleri (theme.css içindeki tt-z* keyframes) tools/body_model/turntable.py ile üretilir.
@@ -339,4 +389,4 @@ def body_turntable():
     icons = "".join(f'<span class="tt-ico tt-z{i}" title="{name}"><i>+</i></span>'
                     for i, name in enumerate(["Sağ diz", "Sol hamstring", "Sağ omuz", "Bel"]))
     return f'''<div class="turntable"><div class="tt-strip" style="background-image:url('{asset_uri("body-turntable.jpg")}')"></div>
-        {icons}<span class="tt-hud">3D · 360°</span><span class="tt-legend"><b></b>Sakatlık kaydı</span></div>'''
+        {icons}<span class="tt-hud">3D · 360°</span><span class="tt-legend"><b></b>{legend}</span></div>'''
