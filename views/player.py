@@ -173,12 +173,12 @@ def show_player_profile():
                 ) or '<div class="empty">Ayrıntılı kayıt eklenmedi.</div>'
                 html(f'<div style="height:30px"></div>{items}')
 
-    html('<div class="section-head" style="margin:34px 0 14px"><div class="eyebrow">Görsel analiz geçmişi</div><h2 style="font-size:22px;margin:8px 0 4px">Maç ve antrenman zaman çizelgesi</h2></div>')
+    html('<div class="section-head" style="margin:34px 0 14px"><div class="eyebrow">Hareket ve duruş analizi geçmişi</div><h2 style="font-size:22px;margin:8px 0 4px">Maç ve antrenman zaman çizelgesi</h2></div>')
     visual_records = [r for r in st.session_state.get("visual_records", []) if r.get("player") == player["name"]]
     if visual_records:
         cards = "".join(
-            f'''<div class="tl-card"><div class="thumb" style="background-image:url('{r["image"]}')"><span class="tag">{r["type"].upper()}</span></div>
-            <div class="body"><b>{r["date"]} · {r["context"]}</b><span>Duygusal yük {r["load"]} · Hazırlık {r["readiness"]}<br>{r["note"] or "Uzman notu eklenmedi."}</span></div></div>'''
+            f'''<div class="tl-card"><div class="thumb" style="background-image:url('{r.get("overlay") or r["image"]}')"><span class="tag">{r["type"].upper()}</span></div>
+            <div class="body"><b>{r["date"]} · {r["context"]}</b><span>{r.get("summary", "")}{" · ✓ onaylı" if r.get("verified") else " · onay bekliyor"}<br>{r["note"] or "Uzman notu eklenmedi."}</span></div></div>'''
             for r in reversed(visual_records[-6:])
         )
         html(f'<div class="timeline">{cards}</div>')
