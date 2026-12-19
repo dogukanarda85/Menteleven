@@ -20,6 +20,7 @@ ROUTES = {
     "security": public.show_security_page,
     "contact": public.show_contact_page,
     "demo_login": auth.show_demo_login,
+    "register": auth.show_register,
     "dashboard": dashboard.show_dashboard,
     "player_profile": player.show_player_profile,
     "new_player": new_player.show_new_player,

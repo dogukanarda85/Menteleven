@@ -109,7 +109,9 @@ def show_landing_page():
         hud_right=t("hero.hud"), texts=(t("vision.scanning"), t("vision.done"), t("vision.label")),
     ) + f'<div class="stage-caption">{t("hero.caption")}</div></div>')
 
-    html('<div class="stat-strip">' + "".join(f"<div><b>{b}</b><span>{s}</span></div>" for b, s in t("stats")) + '</div>')
+    html('<div class="stat-strip value-strip">' + "".join(
+        f'<div><span class="icon-chip {tone}">{icon(ic, 18, tone=tone)}</span><b>{title}</b><span>{text}</span></div>'
+        for ic, tone, title, text in t("stats")) + '</div>')
 
     section_head(*t("sec.features"), center=True)
     html(_bento())

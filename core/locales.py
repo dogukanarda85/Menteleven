@@ -747,3 +747,9 @@ DE.update({
     "survey.progress": "{n}/10 Aussagen in diesem Abschnitt beantwortet", "survey.toast": "Fragebogen abgeschlossen, Profil aktualisiert.",
     "survey.exit": "Speichern und beenden", "survey.answer": "Antwort",
 })
+
+# ------------------------------------------------------------------ kayıt sayfası ve değer şeridi
+from core.locales_register import EXTRA  # noqa: E402
+
+for _code, _extra in EXTRA.items():
+    LOCALES[_code].update(_extra)

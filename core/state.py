@@ -3,7 +3,7 @@ import streamlit as st
 
 from core.locales import LOCALES
 
-PUBLIC_ROUTES = {"landing", "product", "how_it_works", "analyses", "security", "contact"}
+PUBLIC_ROUTES = {"landing", "product", "how_it_works", "analyses", "security", "contact", "register"}
 
 
 def init_state():

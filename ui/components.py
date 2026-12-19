@@ -77,7 +77,7 @@ def public_header(active="landing"):
         with st.container(key=f"ctagroup_{active}", horizontal=True, gap="small", width="content", vertical_alignment="center"):
             language_picker(f"d{active}")
             st.button(t("nav.login"), key=f"login_{active}", on_click=set_page, args=("demo_login",))
-            st.button(t("nav.demo"), key=f"signup_{active}", type="primary", on_click=set_page, args=("demo_login",))
+            st.button(t("nav.demo"), key=f"signup_{active}", type="primary", on_click=set_page, args=("register",))
     # Mobil: logo + dil + hamburger
     with st.container(key=f"mbar_public_{active}", horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
         brand(f"m_{active}")
@@ -93,7 +93,7 @@ def public_header(active="landing"):
                     st.divider()
                     st.button(t("nav.login"), key=f"mlogin_{active}", width="stretch", on_click=set_page, args=("demo_login",))
                     st.button(t("nav.demo"), key=f"msignup_{active}", type="primary", width="stretch",
-                              on_click=set_page, args=("demo_login",))
+                              on_click=set_page, args=("register",))
 
 
 def app_header(section, back=None):
