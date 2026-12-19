@@ -70,6 +70,8 @@ def run(data: bytes, region=None, face_consent=False, player=None):
         result["face_status"] = "rıza yok"
     else:
         face = analyze_face(rgb, head_box(pose, rgb.shape[1], rgb.shape[0]))
+        if face.get("found"):
+            face["overlay"] = to_data_uri(face.pop("_overlay"), quality=90, max_side=640)
         result["face"] = face
         result["face_status"] = "tamam" if face.get("found") else "yüz yok"
         result["self_report"] = compare_with_self_report(face, player)

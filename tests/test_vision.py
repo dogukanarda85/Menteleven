@@ -61,6 +61,11 @@ if va.available():
     r = va.run(load("hero-footballer.jpg"), region=(0.27, 0.55, 0, 1), face_consent=True, player={"stress": 50})
     ok(r["pose"]["found"] and r["pose"]["metrics"].get("knee_asymmetry", 0) >= 20, "düello: kişi ve diz asimetrisi")
     ok(r["face_status"] == "tamam" and r["face"]["top"] == "effort", "düello: büyütülmüş yüzde efor sinyali")
+    ok(r["face"]["regions"]["mouth"]["value"] > r["face"]["regions"]["nose"]["value"], "düello: ağız bölgesi aktif")
+    ok(r["face"]["overlay"].startswith("data:image/jpeg"), "yüz kesiti üretildi")
+
+    r = va.run(load("emotional-heatmap-base.jpg"), face_consent=True)
+    ok(r["face"]["head"]["yaw"] > 20, "yana dönük baş algılandı")
 
     r = va.run(load("emotional-heatmap-base.jpg"), face_consent=False)
     ok(r["pose"]["found"] and r["face"] is None and r["face_status"] == "rıza yok", "rıza yoksa yüz analizi yok")
@@ -68,6 +73,7 @@ if va.available():
     for i in range(5):
         r = va.run(load(f"portraits/p{i}.jpg"), face_consent=True)
         ok(r["face"]["found"] and r["face"]["top"] == "neutral", f"portre {i}: sakin yüz nötr")
+        ok(abs(r["face"]["head"]["yaw"]) < 10, f"portre {i}: baş düz")
 
     blank = cv2.imencode(".jpg", np.full((400, 600, 3), 200, np.uint8))[1].tobytes()
     r = va.run(blank, face_consent=True)

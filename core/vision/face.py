@@ -16,6 +16,8 @@ hissettiğini göstermez; yalnızca öz bildirimle birlikte, sohbet başlatmak i
 AB'de iş yeri bağlamında duygu çıkarımı yasaktır (AI Act md. 5(1)(f)); bu modül AB'deki
 kulüpler için kapalıdır.
 """
+import math
+
 import cv2
 import numpy as np
 
@@ -85,7 +87,93 @@ def _detect(rgb):
     lms = res.face_landmarks[0]
     h, w = rgb.shape[:2]
     xs, ys = [p.x * w for p in lms], [p.y * h for p in lms]
-    return {"blendshapes": res.face_blendshapes[0], "box": (min(xs), min(ys), max(xs), max(ys)), "landmarks": lms}
+    matrix = res.facial_transformation_matrixes[0] if res.facial_transformation_matrixes else None
+    return {"blendshapes": res.face_blendshapes[0], "box": (min(xs), min(ys), max(xs), max(ys)),
+            "points": list(zip(xs, ys)), "source": rgb, "matrix": matrix}
+
+
+def head_pose(matrix):
+    """Yüz dönüşüm matrisinden baş açıları (derece). yaw>0: görüntünün sağına dönük; roll>0: saat yönü tersine yatık."""
+    if matrix is None:
+        return None
+    r = np.asarray(matrix)[:3, :3]
+    return {
+        "pitch": round(math.degrees(math.atan2(r[2, 1], r[2, 2]))),
+        "yaw": round(math.degrees(math.asin(float(np.clip(-r[2, 0], -1, 1))))),
+        "roll": round(math.degrees(math.atan2(r[1, 0], r[0, 0]))),
+    }
+
+
+# Yüz bölgeleri: (anahtar, etiket, ilgili hareketler)
+REGIONS = [
+    ("brows", "Kaş ve alın", ["brow_down", "brow_up"]),
+    ("eyes", "Gözler", ["eye_squint", "eye_wide"]),
+    ("nose", "Burun", ["nose_sneer"]),
+    ("mouth", "Ağız ve çene", ["smile", "jaw_open", "lip_press", "mouth_stretch"]),
+]
+
+
+def region_activity(mov):
+    """Bölge başına dinlenme üstü aktivasyon (0–1) ve baskın hareket."""
+    ex = excess(mov)
+    out = {}
+    for key, label, moves in REGIONS:
+        top = max(moves, key=lambda m: ex.get(m, 0))
+        out[key] = {"label": label, "value": round(min(1.0, ex.get(top, 0) * 1.6), 3), "driver": top}
+    return out
+
+
+def _heat(v):
+    """0→turkuaz, 0.5→amber, 1→kırmızı (RGB)."""
+    stops = [(0.0, (94, 236, 255)), (0.5, (255, 181, 71)), (1.0, (255, 92, 108))]
+    for (a, ca), (b, cb) in zip(stops, stops[1:]):
+        if v <= b:
+            t = (v - a) / (b - a)
+            return tuple(int(ca[i] + (cb[i] - ca[i]) * t) for i in range(3))
+    return stops[-1][1]
+
+
+def face_overlay(found, regions, size=560):
+    """Yüzün büyütülmüş kesiti + mesh + bölge aktivasyon konturları (RGB)."""
+    from mediapipe.tasks.python.vision import FaceLandmarksConnections as C
+    src, pts = found["source"], found["points"]
+    h, w = src.shape[:2]
+    x0, y0, x1, y1 = found["box"]
+    side = max(x1 - x0, y1 - y0) * 1.45
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    bx0, by0 = int(max(0, cx - side / 2)), int(max(0, cy - side / 2))
+    bx1, by1 = int(min(w, cx + side / 2)), int(min(h, cy + side / 2))
+    crop = src[by0:by1, bx0:bx1]
+    scale = size / max(crop.shape[:2])
+    img = cv2.resize(crop, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC if scale > 1 else cv2.INTER_AREA)
+    P = [(int((x - bx0) * scale), int((y - by0) * scale)) for x, y in pts]
+
+    dark = (img * 0.45).astype(np.uint8)
+    img = cv2.addWeighted(img, 0.55, dark, 0.45, 0)
+    mesh = img.copy()
+    for c in C.FACE_LANDMARKS_TESSELATION:
+        cv2.line(mesh, P[c.start], P[c.end], (94, 236, 255), 1, cv2.LINE_AA)
+    img = cv2.addWeighted(img, 0.78, mesh, 0.22, 0)
+
+    groups = {
+        "brows": C.FACE_LANDMARKS_LEFT_EYEBROW + C.FACE_LANDMARKS_RIGHT_EYEBROW,
+        "eyes": C.FACE_LANDMARKS_LEFT_EYE + C.FACE_LANDMARKS_RIGHT_EYE,
+        "nose": C.FACE_LANDMARKS_NOSE,
+        "mouth": C.FACE_LANDMARKS_LIPS,
+    }
+    glow = np.zeros_like(img)
+    for key, conns in groups.items():
+        v = regions[key]["value"]
+        col = _heat(v)
+        th = 2 + int(round(v * 3))
+        for c in conns:
+            cv2.line(glow, P[c.start], P[c.end], col, th + 6, cv2.LINE_AA)
+            cv2.line(img, P[c.start], P[c.end], col, th, cv2.LINE_AA)
+    glow = cv2.GaussianBlur(glow, (0, 0), 6)
+    img = cv2.add(img, (glow * 0.7).astype(np.uint8))
+    for c in C.FACE_LANDMARKS_FACE_OVAL:
+        cv2.line(img, P[c.start], P[c.end], (220, 245, 255), 1, cv2.LINE_AA)
+    return img
 
 
 def analyze_face(rgb, head_box=None):
@@ -118,10 +206,32 @@ def analyze_face(rgb, head_box=None):
         confidence = "orta"
     else:
         confidence = "yüksek"
+    regions = region_activity(mov)
+    pose = head_pose(found["matrix"])
+    if pose and abs(pose["yaw"]) > 45:          # profilden yüz: ifade okuması zayıflar
+        confidence = "düşük"
     return {
         "found": True, "movements": mov, "probabilities": probs, "top": top,
         "confidence": confidence, "face_px": face_px, "upscaled": crop_used is not None,
+        "regions": regions, "head": pose, "head_notes": head_notes(pose),
+        "_overlay": face_overlay(found, regions),
     }
+
+
+def head_notes(p):
+    if not p:
+        return []
+    notes = []
+    if abs(p["yaw"]) >= 20:
+        side = "sağına" if p["yaw"] > 0 else "soluna"
+        notes.append(f"Baş görüntünün {side} {abs(p['yaw'])}° dönük; yüzün bir yarısı daha az görünür, ifade okuması bu yönde zayıflar.")
+    if abs(p["roll"]) >= 12:
+        notes.append(f"Baş yana {abs(p['roll'])}° yatık.")
+    if abs(p["pitch"]) >= 15:
+        notes.append(f"Baş belirgin şekilde yukarı veya aşağı eğik ({abs(p['pitch'])}°).")
+    if not notes:
+        notes.append("Baş kameraya yakın, düz pozisyonda; ifade okuması için uygun açı.")
+    return notes
 
 
 def compare_with_self_report(face_result, player):

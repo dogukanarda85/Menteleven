@@ -38,7 +38,7 @@ def face_landmarker():
     from mediapipe.tasks.python import vision
     return vision.FaceLandmarker.create_from_options(vision.FaceLandmarkerOptions(
         base_options=mpt.BaseOptions(model_asset_path=str(FACE_MODEL)),
-        running_mode=vision.RunningMode.IMAGE, num_faces=1, output_face_blendshapes=True,
+        running_mode=vision.RunningMode.IMAGE, num_faces=1, output_face_blendshapes=True, output_facial_transformation_matrixes=True,
         min_face_detection_confidence=0.4,
     ))
 
