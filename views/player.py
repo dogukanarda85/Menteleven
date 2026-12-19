@@ -2,23 +2,67 @@
 import streamlit as st
 
 from core.assets import asset_uri, player_photo
-from core.data import METRICS, PLAYERS
+from core.data import METRIC_LABELS, METRICS
 from core.insights import build_ai_recommendations
+from core.roster import active_roster, get_roster
+from core.scoring import BAND_LABELS, STATUS_PENDING, band, concerns, deltas
 from core.state import navigate, start_survey
-from ui.components import app_header, body_map_svg, delta_badge, html, radar_chart, ring, status_pill, vision_stage, wellbeing_index
+from ui.components import app_header, body_map_svg, delta_badge, html, notice, radar_chart, ring, status_pill, vision_stage, wellbeing_index
 from ui.icons import icon
 from views.dashboard import team_average
 
-DEMO_DELTAS = {"motivation": 4, "energy": -2, "sleep": -5, "readiness": 1, "stress": -3, "fatigue": 2}
+def _fmt_date(iso):
+    y, m, d = iso.split("-")
+    return f"{d}.{m}.{y}"
 
 
 def _metric_tiles(player):
+    """Değer, bant ve önceki ölçüme göre gerçek değişim."""
+    change = deltas(player.get("history"))
     tiles = []
     for key, label, color, higher_is_better in METRICS:
         value = player[key]
-        tiles.append(f'''<div class="metric-tile"><div class="row"><span>{label}</span>{delta_badge(DEMO_DELTAS[key], higher_is_better)}</div>
-        <div class="v">{value}</div><div class="track"><i style="width:{value}%;background:{color}"></i></div></div>''')
-    return f'<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px">{"".join(tiles)}</div>'
+        b = band(key, value)
+        badge = delta_badge(change[key], higher_is_better) if change else '<span class="delta neutral">İlk ölçüm</span>'
+        tiles.append(f'''<div class="metric-tile"><div class="row"><span>{label}</span>{badge}</div>
+        <div class="v">{value}</div><div class="track"><i style="width:{value}%;background:{color}"></i></div>
+        <span class="band-chip b{b}">{BAND_LABELS[b]}</span></div>''')
+    return f'<div class="metric-grid">{"".join(tiles)}</div>'
+
+
+def _result_summary(player):
+    """Anket tamamlandıktan hemen sonra gösterilen özet."""
+    status = player["status"]
+    tone = {"Dengeli": "good", "Takip Edilmeli": "", "Doğrulama Gerekli": "info"}.get(status, "info")
+    flagged = concerns({m: player[m] for m in METRIC_LABELS})
+    parts = [f"<b>Anket sonucu kaydedildi · Durum: {status}</b>"]
+    if flagged:
+        parts.append("Dikkat gerektiren metrikler: " + ", ".join(
+            f"{METRIC_LABELS[m]} {player[m]} ({BAND_LABELS[b].lower()})" for m, b in flagged) + ".")
+    else:
+        parts.append("Tüm metrikler iyi veya nötr bantta.")
+    change = deltas(player.get("history"))
+    if change:
+        moved = sorted(change.items(), key=lambda kv: -abs(kv[1]))[:3]
+        parts.append("Önceki ölçüme göre en büyük değişimler: " + ", ".join(f"{METRIC_LABELS[m]} {d:+d}" for m, d in moved) + ".")
+    if player.get("reliability") != "iyi":
+        parts.append("Yanıt kontrolü: " + " ".join(player.get("reliability_flags", [])))
+    return notice("<br>".join(parts), tone, "check" if tone == "good" else "info")
+
+
+METHOD_TEXT = """
+**Ölçek.** Her ifade 1–5 arasında yanıtlanır. Kategori skoru = (ortalama − 1) ÷ 4 × 100, yani 0–100:
+hepsi "1" → 0, hepsi "3" (nötr) → 50, hepsi "5" → 100. Olumlu kurulmuş stres ifadesi ("stresimi kontrol edebiliyorum") ters puanlanır.
+
+**Bantlar.** Motivasyon, enerji, uyku, hazırlık: ≥60 iyi · 40–59 nötr · 25–39 dikkat · <25 yüksek risk.
+Stres, yorgunluk: ≤40 iyi · 41–60 nötr · 61–75 dikkat · >75 yüksek risk.
+
+**Durum.** En az bir "yüksek risk" veya en az iki "dikkat" → *Takip Edilmeli*. Yanıtların %90'ından fazlası aynı şıksa → *Doğrulama Gerekli*.
+
+**Değişim.** Her metrik oyuncunun bir önceki ölçümüyle karşılaştırılır; 10 puanı aşan kötüleşmeler öneri olarak işaretlenir.
+
+Bu bir tarama ve görüşme başlatma aracıdır; klinik tanı değildir. Sorular henüz bilimsel olarak doğrulanmış bir ölçek değildir.
+"""
 
 
 def _ai_card(player):
@@ -30,11 +74,11 @@ def _ai_card(player):
     )
     return f'''<div class="ai-head"><div style="display:flex;gap:12px;align-items:center">
         <span class="icon-chip violet lg">{icon("sparkle", 20, tone="violet")}</span>
-        <div><h3>AI destekli değerlendirme</h3><p>Güncel wellbeing verilerine göre aksiyon önerileri</p></div></div>
-        <span class="ai-badge">DEMO</span></div>
+        <div><h3>Değerlendirme ve öneriler</h3><p>Skorlar, bantlar ve önceki ölçüme göre değişimden üretilir</p></div></div>
+        <span class="ai-badge">KURAL TABANLI</span></div>
         <div class="ai-overview">{overview}</div>
         <div class="rec-stack">{recs}</div>
-        <div class="disclaimer">{icon("info", 14, tone="muted")}Temsili demo çıktısıdır; teşhis değildir. Nihai karar uzman ekibindir.</div>'''
+        <div class="disclaimer">{icon("info", 14, tone="muted")}Öneriler açıklanabilir kurallarla skorlardan üretilir; tanı değildir. Nihai karar uzman ekibindir.</div>'''
 
 
 def _vision(player):
@@ -56,20 +100,23 @@ def _vision(player):
 
 
 def show_player_profile():
-    player = st.session_state.get("selected_player") or dict(PLAYERS[0])
+    player = st.session_state.get("selected_player") or get_roster()[0]
     st.session_state.selected_player = player
     app_header("player_profile", back=None)
 
     head, actions = st.columns([2.2, 1.3], vertical_alignment="center")
     with head:
         age = f'<span>{player["age"]} yaş</span>' if player.get("age") else ""
+        history = player.get("history") or []
+        last_eval = (f'<span>Son değerlendirme: {_fmt_date(history[-1]["date"])}{" (demo)" if history[-1].get("demo") else ""}</span>'
+                     if history else "")
         html(f'''<div class="profile-head" style="margin:18px 0 6px">
             <div class="photo" style="background-image:url('{player_photo(player)}')"></div>
             <div><div class="eyebrow">Oyuncu profili · #{player["number"]}</div><h1>{player["name"]}</h1>
-            <div class="meta"><span>{player["position"]}</span><span>Demo FC</span>{age}<span>Son değerlendirme: bugün 09:30</span>{status_pill(player)}</div></div>
+            <div class="meta"><span>{player["position"]}</span><span>Demo FC</span>{age}{last_eval}{status_pill(player)}</div></div>
         </div>''')
     with actions:
-        if player.get("status") != "Anket Bekleniyor":
+        if player.get("status") != STATUS_PENDING:
             html(f'''<div class="profile-head" style="justify-content:flex-end;margin:10px 0 10px"><div class="ringbig">{ring(wellbeing_index(player), size=58, stroke=6)}
                 <div><b>Wellbeing endeksi</b><span>6 metriğin bileşik skoru</span></div></div></div>''')
         with st.container(horizontal=True, horizontal_alignment="right", gap="small"):
@@ -79,12 +126,20 @@ def show_player_profile():
                 start_survey()
                 navigate("survey")
 
-    if player.get("status") == "Anket Bekleniyor":
+    if player.get("status") == STATUS_PENDING:
         st.info("Bu oyuncu için henüz anket tamamlanmadı. Profili doldurmak için “Yeni değerlendirme” ile başlayın.")
         return
 
+    if st.session_state.get("survey_result_for") == player["name"]:
+        html(_result_summary(player))
+        st.session_state.survey_result_for = None
+    elif player.get("reliability", "iyi") != "iyi":
+        html(notice("<b>Yanıt kontrolü:</b> " + " ".join(player.get("reliability_flags", [])) +
+                    " Skorları oyuncuyla birlikte doğrulayın.", "info", "info"))
     st.write("")
     html(_metric_tiles(player))
+    with st.expander("Skorlar nasıl hesaplanıyor?", icon=":material/info:"):
+        st.markdown(METHOD_TEXT)
     st.write("")
 
     with st.container(key="card_vision"):
@@ -96,7 +151,7 @@ def show_player_profile():
     with radar_col:
         with st.container(key="card_player_radar"):
             html('<div class="card-head"><b>Wellbeing profili</b><span>Son 7 gün</span></div><p class="card-sub">Oyuncu ve takım ortalaması karşılaştırması</p>')
-            radar_chart(player, compare=team_average(PLAYERS), height=440, key="player_radar")
+            radar_chart(player, compare=team_average(active_roster()), height=440, key="player_radar")
     with ai_col:
         with st.container(key="card_ai"):
             html(_ai_card(player))

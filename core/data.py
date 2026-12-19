@@ -101,7 +101,7 @@ PLAYERS = [
     {"portrait_index": 1, "number": "8", "name": "Arda Kaya", "position": "Merkez Orta Saha", "motivation": 78, "energy": 73, "sleep": 75, "readiness": 77, "stress": 42, "fatigue": 51, "status": "Dengeli"},
     {"portrait_index": 2, "number": "1", "name": "Kerem Yılmaz", "position": "Kaleci", "motivation": 91, "energy": 88, "sleep": 84, "readiness": 89, "stress": 18, "fatigue": 29, "status": "Dengeli"},
     {"portrait_index": 3, "number": "9", "name": "Mert Akın", "position": "Santrafor", "motivation": 64, "energy": 58, "sleep": 55, "readiness": 61, "stress": 72, "fatigue": 76, "status": "Takip Edilmeli"},
-    {"portrait_index": 4, "number": "5", "name": "Can Eren", "position": "Stoper", "motivation": 72, "energy": 68, "sleep": 63, "readiness": 69, "stress": 55, "fatigue": 66, "status": "Takip Edilmeli"},
+    {"portrait_index": 4, "number": "5", "name": "Can Eren", "position": "Stoper", "motivation": 72, "energy": 68, "sleep": 63, "readiness": 69, "stress": 63, "fatigue": 66, "status": "Takip Edilmeli"},
 ]
 
 POSITIONS = ["Kaleci", "Stoper", "Bek", "Defansif Orta Saha", "Merkez Orta Saha", "Kanat", "10 Numara", "Santrafor"]

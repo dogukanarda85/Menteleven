@@ -34,7 +34,8 @@ def navigate(page):
 
 
 def select_player(player):
-    st.session_state.selected_player = dict(player)
+    # Kadrodaki kaydın kendisi (kopya değil): anket sonucu tüm ekranlara yansır
+    st.session_state.selected_player = player
 
 
 def start_survey():

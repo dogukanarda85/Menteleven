@@ -836,3 +836,13 @@ header[data-testid="stHeader"] { display: none; }
 [class*="st-key-nav_mapp_"] button, [class*="st-key-navactive_mapp_"] button { justify-content: flex-start !important; padding-left: 12px !important; }
 [class*="st-key-nav_m_"] button > div, [class*="st-key-navactive_m_"] button > div,
 [class*="st-key-nav_mapp_"] button > div, [class*="st-key-navactive_mapp_"] button > div { justify-content: flex-start; }
+
+/* Puanlama modeli: bant etiketleri ve doğrulama durumu */
+.metric-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+@media (max-width: 900px) { .metric-grid { grid-template-columns: repeat(2, 1fr); } }
+.band-chip { display: inline-block; margin-top: 10px; font-size: 11px; font-weight: 700; letter-spacing: .03em; padding: 3px 8px; border-radius: 99px; }
+.band-chip.b0 { background: var(--primary-50); color: var(--primary-600); }
+.band-chip.b1 { background: var(--surface-2); color: var(--muted); }
+.band-chip.b2 { background: var(--amber-50); color: var(--amber); }
+.band-chip.b3 { background: var(--red-50); color: var(--red); }
+.status.verify { background: var(--blue-50); color: var(--blue); }

@@ -6,7 +6,8 @@ Böylece anketin ortasında dil değiştirmek verilen yanıtları etkilemez.
 import streamlit as st
 
 from core.i18n import current_lang, t
-from core.insights import score_survey
+from core.roster import apply_survey
+from core.scoring import score_survey
 from core.state import navigate
 from core.survey_locales import CATEGORY_KEYS, SURVEY_I18N
 from ui.components import app_header, html, page_title
@@ -66,12 +67,8 @@ def show_survey():
                     st.session_state.survey_step += 1
                     st.rerun()
             elif st.button(t("survey.finish"), type="primary", disabled=not completed, width="stretch"):
-                scores = score_survey(answers)
-                player = st.session_state.selected_player
-                player.update(scores)
-                player["status"] = "Takip Edilmeli" if scores["stress"] >= 70 or scores["fatigue"] >= 70 else "Dengeli"
-                if player.get("custom"):
-                    custom = st.session_state.setdefault("custom_players", [])
-                    custom[:] = [p for p in custom if p["name"] != player["name"]] + [player]
+                player = apply_survey(st.session_state.selected_player, score_survey(answers), answers)
+                st.session_state.selected_player = player
+                st.session_state.survey_result_for = player["name"]
                 st.toast(t("survey.toast"))
                 navigate("player_profile")

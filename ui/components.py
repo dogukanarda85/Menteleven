@@ -166,7 +166,7 @@ def metric_bars(player, keys=None, labels=None):
 
 def status_pill(player):
     status = player.get("status", "Dengeli")
-    cls = {"Dengeli": "good", "Takip Edilmeli": "watch"}.get(status, "wait")
+    cls = {"Dengeli": "good", "Takip Edilmeli": "watch", "Doğrulama Gerekli": "verify"}.get(status, "wait")
     return f'<span class="status {cls}">{status}</span>'
 
 

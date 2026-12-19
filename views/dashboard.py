@@ -4,7 +4,9 @@ from datetime import date, timedelta
 import streamlit as st
 
 from core.assets import player_photo
-from core.data import METRICS, PLAYERS, TEAM_TREND
+from core.data import METRIC_LABELS, METRICS, TEAM_TREND
+from core.roster import active_roster, previous_scores
+from core.scoring import STATUS_VERIFY, STATUS_WATCH, classify, concerns
 from core.state import navigate, select_player
 from ui.components import (
     app_header, html, kpi_card, metric_bars, page_title, player_avatar, radar_chart, ring,
@@ -17,14 +19,11 @@ def team_average(players):
 
 
 def _main_issue(player):
-    issues = []
-    if player["stress"] >= 60:
-        issues.append(f"Stres {player['stress']}")
-    if player["fatigue"] >= 65:
-        issues.append(f"Yorgunluk {player['fatigue']}")
-    if player["sleep"] < 65:
-        issues.append(f"Uyku {player['sleep']}")
-    return " · ".join(issues[:2]) or "Hafif sapma"
+    """Puanlama modelindeki en ciddi iki sorun (bant sırasına göre)."""
+    if player["status"] == STATUS_VERIFY:
+        return "Yanıtlar tutarsız · doğrulanmalı"
+    flagged = concerns({m: player[m] for m in METRIC_LABELS})
+    return " · ".join(f"{METRIC_LABELS[m]} {player[m]}" for m, _ in flagged[:2]) or "Hafif sapma"
 
 
 def _open(player):
@@ -71,9 +70,15 @@ def _card_view(players):
 
 def show_dashboard():
     app_header("dashboard")
-    roster = PLAYERS + [p for p in st.session_state.get("custom_players", []) if p.get("status") != "Anket Bekleniyor"]
+    roster = active_roster()
     avg = team_average(roster)
-    watch = [p for p in roster if p["status"] == "Takip Edilmeli"]
+    watch = [p for p in roster if p["status"] in (STATUS_WATCH, STATUS_VERIFY)]
+    # Önceki ölçüme göre gerçek değişim (önceki ölçümü olan oyuncular üzerinden)
+    with_prev = [(p, previous_scores(p)) for p in roster if previous_scores(p)]
+    prev_avg = ({m: round(sum(ps[m] for _, ps in with_prev) / len(with_prev)) for m, _, _, _ in METRICS} if with_prev else None)
+    now_avg_same = ({m: round(sum(p[m] for p, _ in with_prev) / len(with_prev)) for m, _, _, _ in METRICS} if with_prev else None)
+    prev_watch = sum(1 for _, ps in with_prev if classify(ps) == STATUS_WATCH)
+    d = (lambda m: now_avg_same[m] - prev_avg[m]) if with_prev else (lambda m: None)
 
     head, filters = st.columns([1.5, 1.6], vertical_alignment="bottom")
     with head:
@@ -83,32 +88,39 @@ def show_dashboard():
         with f1:
             st.date_input("Tarih aralığı", value=(date.today() - timedelta(days=7), date.today()), format="DD.MM.YYYY")
         with f2:
-            status_filter = st.selectbox("Durum", ["Tüm oyuncular", "Dengeli", "Takip Edilmeli"])
+            status_filter = st.selectbox("Durum", ["Tüm oyuncular", "Dengeli", "Takip Edilmeli", "Doğrulama Gerekli"])
         with f3:
             if st.button("+ Yeni oyuncu", key="new_player_cta", type="primary", width="stretch"):
                 navigate("new_player")
 
     team_index = round(sum(wellbeing_index(p) for p in roster) / len(roster))
+    prev_index = (round(sum(wellbeing_index({**p, **ps}) for p, ps in with_prev) / len(with_prev)) if with_prev else None)
+    idx_delta = (round(sum(wellbeing_index(p) for p, _ in with_prev) / len(with_prev)) - prev_index) if with_prev else None
+    # Demo trend çizgisi bugünkü gerçek ortalamada biter
+    trend = {k: v for k, v in TEAM_TREND.items()}
+    for m in ("motivation", "energy", "sleep"):
+        shift = avg[m] - TEAM_TREND[m][-1]
+        trend[m] = [v + shift for v in TEAM_TREND[m]]
     html(f'''<div class="grid-4" style="margin-top:6px">
-        {kpi_card("Takım wellbeing endeksi", team_index, "heart", "", delta=3, sub="geçen haftaya göre", suffix="/100", spark=sparkline([66, 67, 66, 68, 69, 70, team_index]))}
-        {kpi_card("Takım motivasyonu", avg["motivation"], "zap", "", delta=4, sub="geçen haftaya göre", suffix="/100", spark=sparkline(TEAM_TREND["motivation"]))}
-        {kpi_card("Ortalama enerji", avg["energy"], "activity", "blue", delta=-2, sub="geçen haftaya göre", suffix="/100", spark=sparkline(TEAM_TREND["energy"], "#3B82F6"))}
-        {kpi_card("Takip edilmeli", len(watch), "alert", "amber", delta=1, higher_is_better=False, sub=f"/ {len(roster) + 19} oyuncu")}
+        {kpi_card("Takım wellbeing endeksi", team_index, "heart", "", delta=idx_delta, sub="önceki ölçüme göre", suffix="/100", spark=sparkline([v - (trend["motivation"][-1] - team_index) for v in trend["motivation"]]))}
+        {kpi_card("Takım motivasyonu", avg["motivation"], "zap", "", delta=d("motivation"), sub="önceki ölçüme göre", suffix="/100", spark=sparkline(trend["motivation"]))}
+        {kpi_card("Ortalama enerji", avg["energy"], "activity", "blue", delta=d("energy"), sub="önceki ölçüme göre", suffix="/100", spark=sparkline(trend["energy"], "#3B82F6"))}
+        {kpi_card("Takip / doğrulama", len(watch), "alert", "amber", delta=(len(watch) - prev_watch) if with_prev else None, higher_is_better=False, sub=f"/ {len(roster)} oyuncu")}
     </div>''')
     st.write("")
 
     left, right = st.columns([1.55, 1], gap="medium")
     with left:
         with st.container(key="card_trend"):
-            html('<div class="card-head"><b>Son 7 günlük takım trendi</b><span>Takım ortalaması</span></div>')
-            trend_chart(TEAM_TREND, height=330, key="team_trend")
+            html('<div class="card-head"><b>Son 7 günlük takım trendi</b><span>Demo trend · bugün gerçek ortalama</span></div>')
+            trend_chart(trend, height=330, key="team_trend")
     with right:
         with st.container(key="card_priorities"):
             html('<div class="card-head"><b>Bugünün öncelikleri</b><span>Takip listesi</span></div>'
                  '<p class="card-sub">Takım ortalamasından belirgin sapma gösteren oyuncular</p>')
             items = "".join(
                 f'''<div class="prio-item">{player_avatar(p)}<div><b>{p["name"]}</b><span>{_main_issue(p)}</span></div>
-                <span class="tagx">TAKİP</span></div>''' for p in watch
+                <span class="tagx">{"DOĞRULA" if p["status"] == STATUS_VERIFY else "TAKİP"}</span></div>''' for p in watch
             ) or '<div class="empty">Bugün takip gerektiren oyuncu yok.</div>'
             html(f'<div class="prio-list">{items}</div>')
             radar_chart({**avg, "name": "Takım"}, height=210, key="team_radar")
