@@ -44,8 +44,11 @@ _, top = expression_signal({"brow_down": 0.7, "lip_press": 0.5, "nose_sneer": 0.
 ok(top == "tension", "kaş çatma + dudak sıkma gerginlik")
 _, top = expression_signal({"jaw_open": 0.8, "eye_squint": 0.6})
 ok(top == "effort", "çene açık + göz kısma efor")
-ok(compare_with_self_report({"found": True, "top": "tension"}, {"stress": 80})[0] == "uyumlu", "uyumlu karşılaştırma")
-ok(compare_with_self_report({"found": True, "top": "positive"}, {"stress": 80})[0] == "çelişkili", "çelişki")
+surveyed = {"stress": 80, "status": "Takip Edilmeli", "history": [{"scores": {}}]}
+ok(compare_with_self_report({"found": True, "top": "tension"}, surveyed)[0] == "uyumlu", "uyumlu karşılaştırma")
+ok(compare_with_self_report({"found": True, "top": "positive"}, surveyed)[0] == "çelişkili", "çelişki")
+ok(compare_with_self_report({"found": True, "top": "tension"}, {"stress": 0, "status": "Anket Bekleniyor"}) is None,
+   "anketsiz oyuncuda karşılaştırma yok")
 ok(compare_with_self_report({"found": False}, {"stress": 80}) is None, "yüz yoksa karşılaştırma yok")
 
 # Bölge politikası

@@ -120,14 +120,18 @@ def show_player_profile():
             html(f'''<div class="profile-head" style="justify-content:flex-end;margin:10px 0 10px"><div class="ringbig">{ring(wellbeing_index(player), size=58, stroke=6)}
                 <div><b>Wellbeing endeksi</b><span>6 metriğin bileşik skoru</span></div></div></div>''')
         with st.container(horizontal=True, horizontal_alignment="right", gap="small"):
-            if st.button("Görsel yükle", key="upload_match_photo", icon=":material/add_photo_alternate:"):
+            pending = player.get("status") == STATUS_PENDING
+            if st.button("Görsel analiz", key="upload_match_photo", icon=":material/add_photo_alternate:", type="primary" if pending else "secondary"):
                 navigate("visual_upload")
-            if st.button("Yeni değerlendirme", key="new_assessment", type="primary", icon=":material/assignment:"):
+            if st.button("Anket (isteğe bağlı)" if pending else "Yeni değerlendirme", key="new_assessment",
+                         type="secondary" if pending else "primary", icon=":material/assignment:"):
                 start_survey()
                 navigate("survey")
 
     if player.get("status") == STATUS_PENDING:
-        st.info("Bu oyuncu için henüz anket tamamlanmadı. Profili doldurmak için “Yeni değerlendirme” ile başlayın.")
+        html(notice("Bu oyuncu için henüz anket yok. Hareket ve duruş analizi anketsiz yapılabilir; anket isteğe bağlıdır ve "
+                    "doldurulursa wellbeing skorları ile yüz ifadesi karşılaştırması eklenir.", "info", "info"))
+        _injury_and_timeline(player)
         return
 
     if st.session_state.get("survey_result_for") == player["name"]:
@@ -156,6 +160,10 @@ def show_player_profile():
         with st.container(key="card_ai"):
             html(_ai_card(player))
 
+    _injury_and_timeline(player)
+
+
+def _injury_and_timeline(player):
     records = player.get("injury_records") or []
     zones = player.get("injury_zones") or []
     if records or zones:
@@ -184,4 +192,4 @@ def show_player_profile():
         html(f'<div class="timeline">{cards}</div>')
     else:
         html(f'''<div class="empty"><span class="icon-chip lg" style="margin:0 auto">{icon("image", 20)}</span>
-            <b>Henüz görsel eklenmedi</b>İlk görsel değerlendirmeyi başlatmak için “Görsel yükle” butonunu kullanın.</div>''')
+            <b>Henüz görsel analiz yok</b>Bir maç veya antrenman fotoğrafı yükleyerek hemen analiz başlatın; anket gerekmez.</div>''')

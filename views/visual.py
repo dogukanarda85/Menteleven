@@ -4,7 +4,8 @@ from datetime import date, datetime
 import streamlit as st
 
 from core.assets import uploaded_file_uri
-from core.state import navigate
+from core.roster import get_roster
+from core.state import navigate, start_survey
 from core.vision import analyze as va
 from ui.components import app_header, html, kpi_card, notice, page_title
 from ui.icons import icon
@@ -48,9 +49,12 @@ def _region_preview(uri, rng):
 
 
 def show_visual_upload():
-    player = st.session_state.get("selected_player", {"name": "Emre Demir"})
+    roster = get_roster()
+    current = st.session_state.get("selected_player") or roster[0]
+    if current not in roster:
+        roster.append(current)
     app_header("visual_upload", back=("Oyuncu profili", "player_profile"))
-    page_title(player["name"], "Hareket ve duruş analizi",
+    page_title("Görsel analiz · anket gerekmez", "Hareket ve duruş analizi",
                "Maç veya antrenman fotoğrafı yükleyin. Model eklem noktalarını bulur, açıları ölçer; oyuncunun açık rızası varsa yüz ifadesi sinyalini de ekler.")
 
     ready_models = va.available()
@@ -60,6 +64,10 @@ def show_visual_upload():
     form_col, preview_col = st.columns([.95, 1.05], gap="large")
     with form_col:
         with st.container(key="card_visual_form"):
+            names = [p["name"] for p in roster]
+            chosen = st.selectbox("Oyuncu", names, index=names.index(current["name"]), key="visual_player")
+            player = roster[names.index(chosen)]
+            st.session_state.selected_player = player
             a, b = st.columns(2)
             visual_type = a.selectbox("Görsel türü", ["Maç", "Antrenman", "Rehabilitasyon", "Diğer"], key="visual_type")
             visual_date = b.date_input("Tarih", value=date.today(), format="DD.MM.YYYY", key="visual_date")
@@ -163,6 +171,9 @@ def _face_section(rec):
         with right:
             html(f'<p class="card-sub">Ölçülen yüz hareketleri (0–100)</p>{_bars([(MOVEMENT_LABELS[k], v) for k, v in movs], "#0EA5C6")}')
         cmp = rec.get("self_report")
+        if not cmp:
+            html(notice("Bu oyuncu için anket yok, bu yüzden ifade sinyali öz bildirimle karşılaştırılmadı. "
+                        "Anket isteğe bağlıdır; doldurulursa sonraki analizlerde karşılaştırma eklenir.", "info", "clipboard"))
         if cmp:
             tone = {"uyumlu": "", "çelişkili": "", "bağlam": "info", "nötr": "good"}[cmp[0]]
             html(notice(f"<b>Öz bildirimle karşılaştırma ({cmp[0]}).</b> {cmp[1]}", tone, "message"))
@@ -214,6 +225,10 @@ def show_visual_result():
             html(f'<p style="margin:6px 0 10px;line-height:1.7"><b>Not:</b> {rec["note"]}</p>')
         verified = st.checkbox("İskelet doğru oyuncuya oturdu, ölçümler bağlamla tutarlı.", value=rec.get("verified", False), key=f"vr_verify_{rec['analyzed_at']}")
         rec["verified"] = verified
+        player = st.session_state.get("selected_player") or {}
+        if player.get("status") == "Anket Bekleniyor" and st.button("Sonraki adım: anketi başlat (isteğe bağlı)", key="vr_to_survey", icon=":material/assignment:"):
+            start_survey()
+            navigate("survey")
         with st.expander("Yöntem ve sınırlamalar"):
             st.markdown(METHOD)
             consent = rec.get("consent") or {}

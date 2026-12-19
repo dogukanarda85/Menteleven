@@ -128,6 +128,8 @@ def compare_with_self_report(face_result, player):
     """İfade sinyalini oyuncunun son öz bildirimiyle karşılaştırır (yorum, tanı değil)."""
     if not face_result.get("found") or not player or "stress" not in player:
         return None
+    if player.get("status") == "Anket Bekleniyor" or not player.get("history"):
+        return None   # öz bildirim yok: karşılaştırma yapılmaz
     top, stress = face_result["top"], player["stress"]
     if top == "tension" and stress >= 61:
         return ("uyumlu", f"Yüzdeki gerginlik sinyali, oyuncunun bildirdiği yüksek stresle (stres {stress}) uyumlu. Kısa bir görüşme önerilir.")

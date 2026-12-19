@@ -80,18 +80,20 @@ def show_dashboard():
     prev_watch = sum(1 for _, ps in with_prev if classify(ps) == STATUS_WATCH)
     d = (lambda m: now_avg_same[m] - prev_avg[m]) if with_prev else (lambda m: None)
 
-    head, filters = st.columns([1.5, 1.6], vertical_alignment="bottom")
+    head, actions = st.columns([1.3, 1], vertical_alignment="bottom")
     with head:
         page_title(f"Demo FC · A Takım · {today_label()}", "Günaydın, Murat 👋", "Son oyuncu değerlendirmesi bugün 09:30'da tamamlandı.")
-    with filters:
-        f1, f2, f3 = st.columns([1.35, 1, 1.05], vertical_alignment="bottom")
+    with actions:
+        with st.container(horizontal=True, horizontal_alignment="right", gap="small"):
+            if st.button("Görsel analiz", key="quick_visual_cta", icon=":material/add_photo_alternate:"):
+                navigate("visual_upload")
+            if st.button("+ Yeni oyuncu", key="new_player_cta", type="primary"):
+                navigate("new_player")
+        f1, f2 = st.columns([1.2, 1], vertical_alignment="bottom")
         with f1:
             st.date_input("Tarih aralığı", value=(date.today() - timedelta(days=7), date.today()), format="DD.MM.YYYY")
         with f2:
             status_filter = st.selectbox("Durum", ["Tüm oyuncular", "Dengeli", "Takip Edilmeli", "Doğrulama Gerekli"])
-        with f3:
-            if st.button("+ Yeni oyuncu", key="new_player_cta", type="primary", width="stretch"):
-                navigate("new_player")
 
     team_index = round(sum(wellbeing_index(p) for p in roster) / len(roster))
     prev_index = (round(sum(wellbeing_index({**p, **ps}) for p, ps in with_prev) / len(with_prev)) if with_prev else None)

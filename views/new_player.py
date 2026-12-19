@@ -5,6 +5,7 @@ import streamlit as st
 
 from core.assets import uploaded_file_uri
 from core.data import INJURY_TYPES, INJURY_ZONES, POSITIONS
+from core.roster import get_roster
 from core.state import navigate, start_survey
 from ui.components import app_header, body_map_svg, html, page_title
 from ui.icons import icon
@@ -67,7 +68,8 @@ def show_new_player():
                 })
                 st.toast(f"{len(injury_records)}. sakatlık kaydı eklendi.")
     with save_col:
-        save = st.button("Oyuncuyu kaydet ve ankete geç  →", key="save_player", type="primary", width="stretch")
+        save = st.button("Kaydet ve görsel analize geç  →", key="save_player", type="primary", width="stretch")
+        save_survey = st.button("Kaydet ve anketi başlat (isteğe bağlı)", key="save_player_survey", width="stretch")
 
     if injury_records:
         items = "".join(
@@ -77,7 +79,7 @@ def show_new_player():
         )
         html(f'<div style="margin-top:10px"><b>Eklenen sakatlık kayıtları ({len(injury_records)})</b>{items}</div>')
 
-    if save:
+    if save or save_survey:
         full_name = f"{first_name.strip()} {last_name.strip()}".strip() or "Yeni Oyuncu"
         st.session_state.selected_player = {
             "number": number.strip() or "—", "name": full_name, "position": position, "age": age,
@@ -88,5 +90,9 @@ def show_new_player():
             "status": "Anket Bekleniyor", "portrait_index": 0, "custom": True,
         }
         st.session_state.injury_records = []
-        start_survey()
-        navigate("survey")
+        get_roster().append(st.session_state.selected_player)
+        if save_survey:
+            start_survey()
+            navigate("survey")
+        else:
+            navigate("visual_upload")
