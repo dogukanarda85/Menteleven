@@ -10,7 +10,7 @@ EXTRA = {
         # (ikon, ton, başlık, açıklama)
         "stats": [
             ("heart", "", "Haftalık wellbeing takibi", "Motivasyon, uyku, stres ve yorgunluk dahil 6 metrikte oyuncu bazlı skor ve eğilim."),
-            ("eye", "cyan", "Görselden hareket ve yüz analizi", "Maç fotoğrafından eklem açıları; oyuncunun rızasıyla yüz ifadesi sinyali."),
+            ("eye", "cyan", "Hareket ve yüz analizi", "Maç fotoğrafından eklem açıları; oyuncunun rızasıyla yüz ifadesi sinyali."),
             ("alert", "amber", "Erken uyarı", "Belirgin kötüleşmeler ve tutarsız anket yanıtları otomatik işaretlenir."),
             ("shield", "blue", "KVKK uyumlu rıza akışı", "Biyometrik analiz yalnızca açık rızayla; görseller dış servise gönderilmez."),
         ],
@@ -50,7 +50,7 @@ EXTRA = {
         "nav.demo": "Sign up",
         "stats": [
             ("heart", "", "Weekly wellbeing tracking", "Per-player scores and trends across 6 metrics, including motivation, sleep, stress and fatigue."),
-            ("eye", "cyan", "Movement and face analysis from images", "Joint angles from match photos; facial expression signals with the player's consent."),
+            ("eye", "cyan", "Movement and face analysis", "Joint angles from match photos; facial expression signals with the player's consent."),
             ("alert", "amber", "Early warning", "Marked declines and inconsistent survey answers are flagged automatically."),
             ("shield", "blue", "Consent-first data flow", "Biometric analysis only with explicit consent; images are never sent to third parties."),
         ],

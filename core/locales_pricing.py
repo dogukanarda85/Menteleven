@@ -7,7 +7,7 @@ Her plan: (ad, alt başlık, kısa açıklama, [özellikler], buton)
 EXTRA = {
     "tr": {
         "pricing.custom": "Kulübe özel teklif",
-        "sec.pricing": ("İş modeli ve fiyatlandırma", "Kulübe satılan dört paket.",
+        "sec.pricing": ("Fiyatlandırma", "Kulübünüz için en doğru paketi keşfedin.",
                         "Sporcular ücretsiz kullanır, kulüp öder. Aylık ya da yıllık ödeyin; yıllıkta 3 ay bedava."),
         "pricing.billing": ["Aylık", "Yıllık · 3 ay bedava"],
         "pricing.band": [("Tüm paketlerde 14 gün ücretsiz deneme", "Kredi kartı gerekmez"),
@@ -38,7 +38,7 @@ EXTRA = {
     },
     "en": {
         "pricing.custom": "Custom offer for your organisation",
-        "sec.pricing": ("Business model and pricing", "Four packages for clubs.",
+        "sec.pricing": ("Pricing", "Find the right plan for your club.",
                         "Athletes use it free, the club pays. Pay monthly or yearly; get 3 months free with yearly billing."),
         "pricing.billing": ["Monthly", "Yearly · 3 months free"],
         "pricing.band": [("14-day free trial on every plan", "No credit card required"),
@@ -69,7 +69,7 @@ EXTRA = {
     },
     "es": {
         "pricing.custom": "Oferta a medida",
-        "sec.pricing": ("Modelo de negocio y precios", "Cuatro paquetes para clubes.",
+        "sec.pricing": ("Precios", "Descubre el plan ideal para tu club.",
                         "Los deportistas lo usan gratis, paga el club. Pago mensual o anual; con el anual, 3 meses gratis."),
         "pricing.billing": ["Mensual", "Anual · 3 meses gratis"],
         "pricing.band": [("14 días de prueba gratis en todos los planes", "Sin tarjeta de crédito"),
@@ -100,7 +100,7 @@ EXTRA = {
     },
     "fr": {
         "pricing.custom": "Offre sur mesure",
-        "sec.pricing": ("Modèle économique et tarifs", "Quatre offres pour les clubs.",
+        "sec.pricing": ("Tarifs", "Trouvez l'offre idéale pour votre club.",
                         "Gratuit pour les joueurs, le club paie. Paiement mensuel ou annuel ; 3 mois offerts en annuel."),
         "pricing.billing": ["Mensuel", "Annuel · 3 mois offerts"],
         "pricing.band": [("14 jours d'essai gratuit sur toutes les offres", "Sans carte bancaire"),
@@ -131,7 +131,7 @@ EXTRA = {
     },
     "de": {
         "pricing.custom": "Individuelles Angebot",
-        "sec.pricing": ("Geschäftsmodell und Preise", "Vier Pakete für Vereine.",
+        "sec.pricing": ("Preise", "Finden Sie das passende Paket für Ihren Verein.",
                         "Für Spieler kostenlos, der Verein zahlt. Monatlich oder jährlich zahlen; jährlich 3 Monate gratis."),
         "pricing.billing": ["Monatlich", "Jährlich · 3 Monate gratis"],
         "pricing.band": [("14 Tage kostenlos testen – in jedem Paket", "Keine Kreditkarte nötig"),
