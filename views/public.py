@@ -87,6 +87,46 @@ def _bento():
     </div>'''
 
 
+def _pricing():
+    from core.i18n import current_lang
+    from core.pricing import PLANS, money, per_athlete, per_month, yearly_saving
+
+    lang = current_lang()
+    section_head(*t("sec.pricing"), center=True)
+    labels = t("pricing.billing")
+    _, mid, _ = st.columns([1, 1.15, 1])
+    with mid, st.container(key="billing_toggle", horizontal=True, horizontal_alignment="center"):
+        choice = st.segmented_control("billing", labels, default=labels[1], key=f"billing_{lang}", label_visibility="collapsed")
+    billing = "monthly" if choice == labels[0] else "yearly"
+
+    band = "".join(f'<div><span class="icon-chip {tone}">{icon(ic, 16, tone=tone)}</span><div><b>{a}</b><span>{b}</span></div></div>'
+                   for (a, b), (ic, tone) in zip(t("pricing.band"), [("calendar", ""), ("users", "blue"), ("zap", "amber")]))
+    html(f'<div class="pricing-band">{band}</div>')
+
+    with st.container(key="planrow"):
+        cols = st.columns(4, gap="small")
+        for col, plan, (name, sub, desc, items, cta) in zip(cols, PLANS, t("pricing.plans")):
+            with col, st.container(key=f"{'plandark' if plan['dark'] else 'plan'}_{plan['key']}"):
+                if plan["monthly"] is None:
+                    price = f'<div class="amount quote">{t("pricing.quote")}</div><div class="billed">{desc}</div>'
+                else:
+                    amount = money(per_month(plan, billing), lang)
+                    if billing == "yearly":
+                        billed = (f'<div class="billed">{t("pricing.billed_yearly", amount=money(plan["yearly"], lang))}</div>'
+                                  f'<div class="saving">{t("pricing.saving", amount=money(yearly_saving(plan), lang))}</div>')
+                    else:
+                        billed = (f'<div class="billed">{t("pricing.billed_monthly")}</div>'
+                                  f'<div class="saving muted-saving">{t("pricing.saving_hint", amount=money(yearly_saving(plan), lang))}</div>')
+                    athlete = t("pricing.athlete", amount=money(per_athlete(plan, billing), lang))
+                    price = f'<div class="amount">{amount}<small>{t("pricing.per")}</small></div>{billed}<div class="athlete">{athlete}</div>'
+                lis = "".join(f"<li>{icon('check', 15, 2.5)}{item}</li>" for item in items)
+                html(f'<div class="plan-body"><div class="plan-name">{name}</div><div class="plan-sub">{sub}</div>{price}<ul>{lis}</ul></div>')
+                target = "contact" if plan["monthly"] is None else "register"
+                st.button(cta, key=f"pcta_{plan['key']}", type="secondary" if plan["dark"] else "primary",
+                          width="stretch", on_click=set_page, args=(target,))
+    html(f'<p class="pricing-foot">{t("pricing.footnote")}</p>')
+
+
 def show_landing_page():
     public_header("landing")
 
@@ -119,15 +159,7 @@ def show_landing_page():
     section_head(*t("sec.steps"), center=True)
     html(_steps(t("steps"), line=True))
 
-    section_head(*t("sec.pricing"), center=True)
-    cards = []
-    for i, (name, desc, amount, items) in enumerate(t("plans")):
-        featured = i == 1
-        badge = f'<span class="badge">{t("price.badge")}</span>' if featured else ""
-        lis = "".join(f"<li>{icon('check', 16, 2.5)}{item}</li>" for item in items)
-        cards.append(f'''<div class="price {"featured" if featured else ""}">{badge}<h3>{name}</h3><div class="desc">{desc}</div>
-        <div class="amount">{amount} <small>{t("price.per")}</small></div><div class="note">{t("price.note")}</div><ul>{lis}</ul></div>''')
-    html(f'<div class="grid-3">{"".join(cards)}</div>')
+    _pricing()
 
     st.write("")
     cta_title, cta_text = t("cta")

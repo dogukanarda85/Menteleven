@@ -753,3 +753,8 @@ from core.locales_register import EXTRA  # noqa: E402
 
 for _code, _extra in EXTRA.items():
     LOCALES[_code].update(_extra)
+
+from core.locales_pricing import EXTRA as _PRICING  # noqa: E402
+
+for _code, _extra in _PRICING.items():
+    LOCALES[_code].update(_extra)
