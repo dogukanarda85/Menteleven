@@ -3,6 +3,8 @@ from datetime import date, timedelta
 
 import streamlit as st
 
+from core.i18n import upper
+
 from core.assets import player_photo
 from core.data import METRIC_LABELS, METRICS, TEAM_TREND
 from core.roster import active_roster, previous_scores
@@ -34,7 +36,7 @@ def _open(player):
 def _list_view(players):
     head = st.columns([2.3, 1.1, 3.2, 1.2, 1.1], gap="medium")
     for col, text in zip(head, ["Oyuncu", "Endeks", "Metrikler", "Durum", ""]):
-        col.caption(text.upper())
+        col.caption(upper(text, "tr"))
     for i, player in enumerate(players):
         with st.container(key=f"prow_{i}_{player['name'].replace(' ', '_')}"):
             info, idx, bars, status, action = st.columns([2.3, 1.1, 3.2, 1.2, 1.1], vertical_alignment="center", gap="medium")

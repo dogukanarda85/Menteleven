@@ -8,7 +8,7 @@ PLANS = [
     # anahtar, aylık TL, yıllık TL (None = teklif), sporcu limiti, koyu kart
     {"key": "team", "monthly": 7490, "yearly": 67400, "athletes": 25, "dark": False},
     {"key": "academy", "monthly": 29900, "yearly": 269000, "athletes": 200, "dark": False},
-    {"key": "elite", "monthly": None, "yearly": None, "athletes": None, "dark": True},
+    {"key": "elite", "monthly": None, "yearly": None, "athletes": None, "dark": True, "brand": True},
     {"key": "federation", "monthly": None, "yearly": None, "athletes": None, "dark": True},
 ]
 TRIAL_DAYS = 14

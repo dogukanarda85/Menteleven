@@ -35,3 +35,11 @@ def set_lang(code):
         st.query_params.pop("lang", None)
     else:
         st.query_params["lang"] = code
+
+
+def upper(text, lang=None):
+    """Dil duyarlı büyük harf: Türkçede i → İ, ı → I (str.upper() 'i'yi 'I' yapar)."""
+    lang = lang or current_lang()
+    if lang == "tr":
+        text = text.replace("i", "İ").replace("ı", "I")
+    return text.upper()

@@ -1,6 +1,8 @@
 """Oyuncu profili."""
 import streamlit as st
 
+from core.i18n import upper
+
 from core.assets import asset_uri, player_photo
 from core.data import METRIC_LABELS, METRICS
 from core.insights import build_ai_recommendations
@@ -69,7 +71,7 @@ def _ai_card(player):
     overview, items = build_ai_recommendations(player)
     recs = "".join(
         f'''<div class="rec"><span class="icon-chip {"red" if high else ""}">{icon(icon_name, 17, tone="red" if high else "")}</span>
-        <b>{title}<span class="prio {"high" if high else ""}">{prio.upper()}</span></b><p>{detail}</p></div>'''
+        <b>{title}<span class="prio {"high" if high else ""}">{upper(prio, "tr")}</span></b><p>{detail}</p></div>'''
         for title, detail, prio, icon_name, high in items
     )
     return f'''<div class="ai-head"><div style="display:flex;gap:12px;align-items:center">
@@ -185,7 +187,7 @@ def _injury_and_timeline(player):
     visual_records = [r for r in st.session_state.get("visual_records", []) if r.get("player") == player["name"]]
     if visual_records:
         cards = "".join(
-            f'''<div class="tl-card"><div class="thumb" style="background-image:url('{r.get("overlay") or r["image"]}')"><span class="tag">{r["type"].upper()}</span></div>
+            f'''<div class="tl-card"><div class="thumb" style="background-image:url('{r.get("overlay") or r["image"]}')"><span class="tag">{upper(r["type"], "tr")}</span></div>
             <div class="body"><b>{r["date"]} · {r["context"]}</b><span>{r.get("summary", "")}{" · ✓ onaylı" if r.get("verified") else " · onay bekliyor"}<br>{r["note"] or "Uzman notu eklenmedi."}</span></div></div>'''
             for r in reversed(visual_records[-6:])
         )

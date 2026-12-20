@@ -3,6 +3,8 @@ from datetime import date, datetime
 
 import streamlit as st
 
+from core.i18n import upper
+
 from core.assets import uploaded_file_uri
 from core.roster import get_roster
 from core.state import navigate, start_survey
@@ -176,7 +178,7 @@ def _face_section(rec):
             html(f'''<p class="card-sub" style="margin:0">Baskın ifade sinyali</p>
                 <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
                 <div style="font-family:var(--font-display);font-size:30px;font-weight:800;color:var(--text)">{label_of(face["top"])}</div>
-                <span class="band-chip {conf_cls}" style="margin:0">GÜVEN: {face["confidence"].upper()}</span></div>''')
+                <span class="band-chip {conf_cls}" style="margin:0">GÜVEN: {upper(face["confidence"], "tr")}</span></div>''')
             regions = face.get("regions") or {}
             cells = "".join(
                 f'''<div style="border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface)">
@@ -227,7 +229,7 @@ def show_visual_result():
         box = 'background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#0b1520;min-height:0;aspect-ratio:{a}'
         a = rec.get("aspect", "4 / 3")
         html(f'''<div class="grid-2" style="margin-top:8px">
-            <div class="media" style="background-image:url('{rec["image"]}');{box.format(a=a)}"><span class="tag">ORİJİNAL · {rec["region"].upper()}</span></div>
+            <div class="media" style="background-image:url('{rec["image"]}');{box.format(a=a)}"><span class="tag">ORİJİNAL · {upper(rec["region"], "tr")}</span></div>
             <div class="media" style="background-image:url('{rec["overlay"]}');{box.format(a=a)}"><span class="tag">MODEL ÇIKTISI</span></div></div>''')
 
     face_first = rec.get("face_status") == "tamam"

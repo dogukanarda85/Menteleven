@@ -20,7 +20,9 @@ MONTHS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağ
 
 
 def html(content):
-    st.html(textwrap.dedent(content))
+    from core.i18n import current_lang
+    lang = current_lang()
+    st.html(f'<div lang="{lang}" style="display:contents">' + textwrap.dedent(content) + "</div>")
 
 
 @st.cache_data(show_spinner=False)

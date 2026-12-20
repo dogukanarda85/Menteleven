@@ -6,6 +6,7 @@ Her plan: (ad, alt başlık, kısa açıklama, [özellikler], buton)
 
 EXTRA = {
     "tr": {
+        "pricing.custom": "Kulübe özel teklif",
         "sec.pricing": ("İş modeli ve fiyatlandırma", "Kulübe satılan dört paket.",
                         "Sporcular ücretsiz kullanır, kulüp öder. Aylık ya da yıllık ödeyin; yıllıkta 3 ay bedava."),
         "pricing.billing": ["Aylık", "Yıllık · 3 ay bedava"],
@@ -36,6 +37,7 @@ EXTRA = {
                              "Akademi'de ≈ ₺150/ay. Tüm fiyatlar TL'dir ve 3 ayda bir güncellenir. Fiyatlar ilk müşterilerle test edilecek varsayımlardır."),
     },
     "en": {
+        "pricing.custom": "Custom offer for your organisation",
         "sec.pricing": ("Business model and pricing", "Four packages for clubs.",
                         "Athletes use it free, the club pays. Pay monthly or yearly; get 3 months free with yearly billing."),
         "pricing.billing": ["Monthly", "Yearly · 3 months free"],
@@ -66,6 +68,7 @@ EXTRA = {
                              "Academy ≈ ₺150. All prices are in Turkish lira and reviewed every 3 months. Prices are assumptions to be tested with early customers."),
     },
     "es": {
+        "pricing.custom": "Oferta a medida",
         "sec.pricing": ("Modelo de negocio y precios", "Cuatro paquetes para clubes.",
                         "Los deportistas lo usan gratis, paga el club. Pago mensual o anual; con el anual, 3 meses gratis."),
         "pricing.billing": ["Mensual", "Anual · 3 meses gratis"],
@@ -96,6 +99,7 @@ EXTRA = {
                              "Academia ≈ ₺150. Todos los precios están en liras turcas y se revisan cada 3 meses. Son supuestos que se probarán con los primeros clientes."),
     },
     "fr": {
+        "pricing.custom": "Offre sur mesure",
         "sec.pricing": ("Modèle économique et tarifs", "Quatre offres pour les clubs.",
                         "Gratuit pour les joueurs, le club paie. Paiement mensuel ou annuel ; 3 mois offerts en annuel."),
         "pricing.billing": ["Mensuel", "Annuel · 3 mois offerts"],
@@ -126,6 +130,7 @@ EXTRA = {
                              "Académie ≈ 150 ₺. Tous les prix sont en livres turques et révisés tous les 3 mois. Ce sont des hypothèses à tester avec les premiers clients."),
     },
     "de": {
+        "pricing.custom": "Individuelles Angebot",
         "sec.pricing": ("Geschäftsmodell und Preise", "Vier Pakete für Vereine.",
                         "Für Spieler kostenlos, der Verein zahlt. Monatlich oder jährlich zahlen; jährlich 3 Monate gratis."),
         "pricing.billing": ["Monatlich", "Jährlich · 3 Monate gratis"],

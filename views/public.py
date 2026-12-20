@@ -106,9 +106,10 @@ def _pricing():
     with st.container(key="planrow"):
         cols = st.columns(4, gap="small")
         for col, plan, (name, sub, desc, items, cta) in zip(cols, PLANS, t("pricing.plans")):
-            with col, st.container(key=f"{'plandark' if plan['dark'] else 'plan'}_{plan['key']}"):
+            with col, st.container(key=f"{'planpro' if plan['dark'] else 'plan'}_{plan['key']}"):
                 if plan["monthly"] is None:
-                    price = f'<div class="amount quote">{t("pricing.quote")}</div><div class="billed">{desc}</div>'
+                    price = (f'<div class="amount quote">{t("pricing.quote")}</div>'
+                             f'<div class="billed">{t("pricing.custom")}</div><div class="athlete" style="margin-top:6px">{desc}</div>')
                 else:
                     amount = money(per_month(plan, billing), lang)
                     if billing == "yearly":
@@ -120,7 +121,8 @@ def _pricing():
                     athlete = t("pricing.athlete", amount=money(per_athlete(plan, billing), lang))
                     price = f'<div class="amount">{amount}<small>{t("pricing.per")}</small></div>{billed}<div class="athlete">{athlete}</div>'
                 lis = "".join(f"<li>{icon('check', 15, 2.5)}{item}</li>" for item in items)
-                html(f'<div class="plan-body"><div class="plan-name">{name}</div><div class="plan-sub">{sub}</div>{price}<ul>{lis}</ul></div>')
+                name_lang = ' lang="en"' if plan.get("brand") else ""  # marka adı Türkçe büyük harf kuralına girmez
+                html(f'<div class="plan-body"><div class="plan-name"{name_lang}>{name}</div><div class="plan-sub">{sub}</div>{price}<ul>{lis}</ul></div>')
                 target = "contact" if plan["monthly"] is None else "register"
                 st.button(cta, key=f"pcta_{plan['key']}", type="secondary" if plan["dark"] else "primary",
                           width="stretch", on_click=set_page, args=(target,))
